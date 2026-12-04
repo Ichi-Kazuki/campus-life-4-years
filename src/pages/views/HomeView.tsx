@@ -4,21 +4,21 @@ import { CampusArt } from '../../components/game/CampusArt';
 import { seasonOf, SEASON_LABEL } from '../../components/game/season';
 import { PlanBar } from '../../components/game/PlanBar';
 import { TaskList, WeekReportCard, WeekTimetable } from '../../components/game/WeekPanels';
-import { calendarDate } from '../../game/time';
+import { calendarDate, phaseWeeks } from '../../game/time';
 import { useGameState } from '../../hooks/useGameState';
 import type { ActionCategory } from '../../types/content';
 import type { GameState } from '../../types/game';
 
 function headline(g: GameState): string {
-  const due = g.tasks.filter((t) => t.dueWeek <= g.time.week).length;
-  if (g.flags.abroadNow === true) return '留学先での一週間。異国の空気にも少し慣れてきた。';
-  if (g.time.week === 1) return '新しい学期が始まった。最初の週をどう過ごそう。';
-  if (g.time.week >= 8) return '試験期間が近づいている。そろそろ本腰を入れたい。';
-  if (due >= 2) return `今週締切の課題が${due}件ある。後回しにすると評価に響く。`;
+  const due = g.tasks.filter((t) => t.dueWeek <= phaseWeeks(g.time.week).end).length;
+  if (g.flags.abroadNow === true) return '留学先での日々。異国の空気にも少し慣れてきた。';
+  if (g.time.week === 1) return '新しい学期が始まった。最初の3週間をどう過ごそう。';
+  if (g.time.week >= 7) return '試験期間が近づいている。そろそろ本腰を入れたい。';
+  if (due >= 2) return `この期間が締切の課題が${due}件ある。後回しにすると評価に響く。`;
   if (g.stats.stamina < 30) return '体が重い。少し休んだほうがいいかもしれない。';
   if (g.stats.stress > 75) return '最近、気が張り詰めている。息抜きも大事だ。';
   if (g.stats.money < 20000) return '財布が心もとない。バイトのシフトを増やすべきか。';
-  return 'キャンパスはいつも通りの賑わい。今週は何に時間を使おう。';
+  return 'キャンパスはいつも通りの賑わい。この3週間は何に時間を使おう。';
 }
 
 export function HomeView() {

@@ -6,7 +6,7 @@ import type { EventResolution, GameState } from '../types/game';
 import type { Rng } from './rng';
 import type { DeltaTracker } from './stats';
 import { applyEffects } from './effects';
-import { absWeek } from './time';
+import { absWeek, phaseWeeks } from './time';
 
 const weightOf = (w: Weight | undefined, s: GameState, fallback = 10) =>
   w === undefined ? fallback : typeof w === 'number' ? w : w(s);
@@ -30,10 +30,12 @@ export function isEligible(ev: GameEvent, s: GameState): boolean {
   return true;
 }
 
+/** Fixed events fire at the start of the phase that contains their week. */
 function fixedMatches(ev: GameEvent, s: GameState): boolean {
   const f = ev.fixed;
   if (!f) return false;
-  return (f.year === undefined || f.year === s.time.year) && (f.term === undefined || f.term === s.time.term) && f.week === s.time.week;
+  const { start, end } = phaseWeeks(s.time.week);
+  return (f.year === undefined || f.year === s.time.year) && (f.term === undefined || f.term === s.time.term) && f.week >= start && f.week <= end;
 }
 
 function enqueue(s: GameState, id: string): void {
@@ -42,10 +44,11 @@ function enqueue(s: GameState, id: string): void {
   s.eventLog[id] = absWeek(s.time);
 }
 
-/** Queues the events that happen at the start of the current week. */
+/** Queues the events that happen during the phase starting now. */
 export function rollEvents(s: GameState, rng: Rng): void {
   const now = absWeek(s.time);
-  const max = BALANCE.events.maxPerWeek;
+  const phaseEnd = now + (phaseWeeks(s.time.week).end - s.time.week);
+  const max = BALANCE.events.maxPerPhase;
 
   for (const ev of EVENTS) {
     if (ev.fixed && fixedMatches(ev, s) && (!ev.when || ev.when(s)) && abroadAllowed(ev, s) && s.eventLog[ev.id] !== now) {
@@ -53,16 +56,16 @@ export function rollEvents(s: GameState, rng: Rng): void {
     }
   }
 
-  const due = s.scheduled.filter((x) => x.at <= now);
-  s.scheduled = s.scheduled.filter((x) => x.at > now);
+  const due = s.scheduled.filter((x) => x.at <= phaseEnd);
+  s.scheduled = s.scheduled.filter((x) => x.at > phaseEnd);
   for (const d of due) {
     const ev = getEvent(d.eventId);
     if (ev && (!ev.when || ev.when(s))) enqueue(s, ev.id);
   }
 
-  if (s.eventQueue.length >= 2) return;
+  if (s.eventQueue.length >= max) return;
   const rate = getPersonality(s.player.personalityId).eventRate;
-  const chances = [BALANCE.events.baseChance + rate, BALANCE.events.secondChance + rate / 2];
+  const chances = BALANCE.events.phaseChances.map((c, i) => c + rate / (i + 1));
   for (const chance of chances) {
     if (s.eventQueue.length >= max || !rng.chance(chance)) break;
     const pool = EVENTS.filter((ev) => !ev.fixed && !ev.chainOnly && !s.eventQueue.includes(ev.id) && isEligible(ev, s));

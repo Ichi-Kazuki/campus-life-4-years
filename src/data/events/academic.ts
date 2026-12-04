@@ -20,7 +20,7 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     cooldown: 6,
     weight: (s) => 6 + taskCount(s) * 3,
     abroad: 'ok',
-    text: '気づけば今週締切の課題が山積みになっている。カレンダーを見て血の気が引いた。',
+    text: '気づけば締切の近い課題が山積みになっている。カレンダーを見て血の気が引いた。',
     choices: [
       {
         label: '徹夜で全部片付ける',

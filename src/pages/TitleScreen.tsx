@@ -9,7 +9,7 @@ import { Modal } from '../components/ui/Modal';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { UNIVERSITY } from '../data/characters';
 import { ENDINGS } from '../data/endings';
-import { TERM_LABEL } from '../game/time';
+import { phaseName, TERM_LABEL } from '../game/time';
 import { useGame } from '../stores/gameStore';
 import { useMeta } from '../stores/metaStore';
 import { playSound } from '../utils/sound';
@@ -148,7 +148,7 @@ export function TitleScreen() {
               trailing={
                 <span className="ml-auto truncate pl-3 font-sans text-[12px] font-medium tracking-normal text-ink-3">
                   {latest
-                    ? `${latest.name}　${latest.year}年${TERM_LABEL[latest.term]}${latest.week > 0 ? ` 第${latest.week}週` : ''}`
+                    ? `${latest.name}　${latest.year}年${TERM_LABEL[latest.term]}${latest.week > 0 ? ` ${phaseName(latest.week)}` : ''}`
                     : 'セーブデータなし'}
                 </span>
               }
@@ -211,7 +211,7 @@ export function TitleScreen() {
           <h2 id="saves-title" className="mb-1 text-lg font-bold">
             セーブデータ
           </h2>
-          <p className="mb-4 text-[13px] text-ink-3">週が進むたびに自動でセーブされます。</p>
+          <p className="mb-4 text-[13px] text-ink-3">ターンが進むたびに自動でセーブされます。</p>
           <SaveSlots
             mode="load"
             onLoad={(slot) => {

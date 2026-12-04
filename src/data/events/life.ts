@@ -344,7 +344,7 @@ export const LIFE_EVENTS: GameEvent[] = [
         label: '大人しく寝込む',
         risk: 'safe',
         preview: { stamina: 1 },
-        outcomes: [{ text: '丸2日寝込んだ。今週は思うように動けない。', tone: 'neutral', effects: { stats: { stamina: 25, stress: -5 }, apModifier: -2 } }],
+        outcomes: [{ text: '丸2日寝込んだ。しばらく思うように動けない。', tone: 'neutral', effects: { stats: { stamina: 25, stress: -5 }, apModifier: -2 } }],
       },
       {
         label: '病院で薬をもらう',

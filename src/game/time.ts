@@ -18,8 +18,43 @@ export function termName(t: Pick<GameTime, 'year' | 'term'>): string {
   return `${t.year}年${TERM_LABEL[t.term]}`;
 }
 
+const P = BALANCE.time.weeksPerPhase;
+
+export const PHASE_NAMES = ['序盤', '中盤', '追い込み'] as const;
+export const PHASE_COUNT = Math.ceil((BALANCE.time.examWeek - 1) / P);
+
+/** 1-based phase of the term for a class week (1–3 → 1, 4–6 → 2, 7–9 → 3). Exam week is PHASE_COUNT + 1. */
+export function phaseOf(week: number): number {
+  if (week <= 0) return 0;
+  if (week >= BALANCE.time.examWeek) return PHASE_COUNT + 1;
+  return Math.ceil(week / P);
+}
+
+/** First and last class week of the phase that contains `week`. */
+export function phaseWeeks(week: number): { start: number; end: number } {
+  const phase = Math.max(1, phaseOf(week));
+  const start = (phase - 1) * P + 1;
+  return { start, end: Math.min(BALANCE.time.examWeek - 1, start + P - 1) };
+}
+
+export function phaseName(week: number): string {
+  const phase = phaseOf(week);
+  if (phase <= 0) return '';
+  if (phase > PHASE_COUNT) return '試験期間';
+  return PHASE_NAMES[phase - 1] ?? `第${phase}期`;
+}
+
+/** Short label for a moment in the term, e.g. "中盤（4〜6週）". */
+export function phaseLabel(week: number): string {
+  const phase = phaseOf(week);
+  if (phase <= 0) return '';
+  if (phase > PHASE_COUNT) return '試験期間';
+  const { start, end } = phaseWeeks(week);
+  return `${phaseName(week)}（${start}〜${end}週）`;
+}
+
 export function timeLabel(t: GameTime): string {
-  return t.week > 0 ? `${termName(t)} 第${t.week}週` : termName(t);
+  return t.week > 0 ? `${termName(t)} ${phaseName(t.week)}` : termName(t);
 }
 
 export function isFinalTerm(t: Pick<GameTime, 'year' | 'term'>): boolean {

@@ -325,7 +325,7 @@ export function CharacterCreate() {
                   <>
                     <div>
                       <h1 className="text-2xl font-bold sm:text-[28px]">入学の準備ができました</h1>
-                      <p className="mt-1 text-ink-2">セーブするスロットを選ぶと、大学生活が始まります。進行は毎週自動でセーブされます。</p>
+                      <p className="mt-1 text-ink-2">セーブするスロットを選ぶと、大学生活が始まります。進行は自動でセーブされます。</p>
                     </div>
                     <SaveSlots mode="pick" onPick={start} />
                   </>

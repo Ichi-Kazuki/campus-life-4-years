@@ -61,10 +61,11 @@ function planWeek(s: GameState, strategy: Strategy, seed: number): GameState {
     const free = weeklyAp(state).free - planCost(state.plan);
     if (free < 1) break;
     let id: string;
-    if (state.stats.stamina < 38) id = 'sleep';
-    else if (state.stats.stress > 75) id = rng.chance(0.5) ? 'friends' : 'hobby';
+    const count = (x: string) => state.plan.filter((p) => p === x).length;
+    if (state.stats.stamina < 45 && count('sleep') < 2) id = 'sleep';
+    else if (state.stats.stress > 60 && count('friends') + count('hobby') + count('gym') < (state.stats.stress > 75 ? 2 : 1)) id = rng.chance(0.5) ? 'friends' : 'hobby';
     else if (strategy === 'random') id = rng.pick(['study', 'library', 'job', 'friends', 'circle', 'sleep', 'english', 'skill', 'hobby', 'gym']);
-    else if (state.tasks.length > 1 && strategy !== 'party') id = 'study';
+    else if (count('study') < Math.max(1, Math.ceil(state.tasks.reduce((n, t) => n + t.remaining, 0) / 6)) && strategy !== 'party') id = 'study';
     else if (state.stats.money < 30000) id = 'job';
     else if (i === 0 && state.time.year >= 3 && PATH_ACTION[state.career.path]) id = PATH_ACTION[state.career.path]!;
     else if (i === 1 && state.time.year === 4) id = 'thesis';

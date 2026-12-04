@@ -1,7 +1,6 @@
 import { PanelRightOpen, Volume2, VolumeX } from 'lucide-react';
-import { BALANCE } from '../../config/balance';
 import { remainingCredits } from '../../game/courses';
-import { calendarDate, TERM_LABEL, VACATION_LABEL } from '../../game/time';
+import { calendarDate, PHASE_COUNT, phaseName, phaseOf, TERM_LABEL, VACATION_LABEL } from '../../game/time';
 import { useGameState } from '../../hooks/useGameState';
 import { useMeta } from '../../stores/metaStore';
 import type { GameState } from '../../types/game';
@@ -23,7 +22,7 @@ function phaseLabel(g: GameState): string {
     case 'ending':
       return '卒業';
     default:
-      return `第${g.time.week}週`;
+      return phaseName(g.time.week);
   }
 }
 
@@ -51,7 +50,7 @@ export function TopBar({ onOpenStatus }: { onOpenStatus: () => void }) {
           <p className="text-[13px] font-bold">
             {TERM_LABEL[g.time.term]}
             <span className="ml-1.5 text-ink-2">{phaseLabel(g)}</span>
-            {g.phase === 'planning' && <span className="ml-0.5 text-[11px] text-ink-3">/ {BALANCE.time.weeksPerTerm - 1}</span>}
+            {g.phase === 'planning' && <span className="ml-0.5 text-[11px] text-ink-3">{phaseOf(g.time.week)}/{PHASE_COUNT}</span>}
           </p>
           <p className="text-[11px] text-ink-3">
             {date.year}年{date.month}月

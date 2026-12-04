@@ -3,6 +3,7 @@ import { MoonStar, X } from 'lucide-react';
 import { getAction } from '../../data/actions';
 import { planCost } from '../../game/actions';
 import { weeklyAp } from '../../game/courses';
+import { phaseWeeks } from '../../game/time';
 import { useGameState } from '../../hooks/useGameState';
 import { useGame } from '../../stores/gameStore';
 import { cn } from '../../utils/format';
@@ -37,7 +38,7 @@ export function PlanBar() {
   const ap = weeklyAp(g);
   const used = planCost(g.plan);
   const left = ap.free - used;
-  const dueNow = g.tasks.filter((t) => t.dueWeek <= g.time.week).length;
+  const dueNow = g.tasks.filter((t) => t.dueWeek <= phaseWeeks(g.time.week).end).length;
   const plansStudy = g.plan.some((id) => (getAction(id)?.taskEffort ?? 0) > 0);
   const blocked = g.eventQueue.length > 0;
 
@@ -67,7 +68,7 @@ export function PlanBar() {
           <AnimatePresence initial={false}>
             {g.plan.length === 0 && (
               <motion.span key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="hidden text-[13px] text-ink-3 sm:inline">
-                行動を選ばずに週を終えると、余った時間は休息になります。
+                選んだ1週間の過ごし方を、この期間の3週間くり返します。余った時間は休息になります。
               </motion.span>
             )}
             {g.plan.map((id, i) => {
@@ -97,7 +98,7 @@ export function PlanBar() {
           {dueNow > 0 && !plansStudy && (
             <span className="hidden items-center gap-1 text-[12px] font-bold text-brick sm:flex">
               <Icon name="Hourglass" size={14} />
-              今週締切の課題 {dueNow}件
+              この期間の課題 {dueNow}件
             </span>
           )}
           {g.plan.length > 0 && (
@@ -113,7 +114,7 @@ export function PlanBar() {
             disabled={blocked}
             title={blocked ? '先にイベントに答えてください' : undefined}
           >
-            週を終える
+            この期間を過ごす
           </Button>
         </div>
       </div>

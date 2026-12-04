@@ -4,7 +4,7 @@ import type { CourseDef } from '../types/content';
 import type { GameState } from '../types/game';
 import type { DeltaTracker } from './stats';
 import { addStat, stressMultiplier } from './stats';
-import { absWeek } from './time';
+import { absWeek, phaseWeeks } from './time';
 
 function taskTitle(c: CourseDef, isFinal: boolean): string {
   if (isFinal) return c.tags.includes('programming') ? '最終課題' : '期末レポート';
@@ -17,23 +17,26 @@ function taskTitle(c: CourseDef, isFinal: boolean): string {
   return '小レポート';
 }
 
-/** Posts this week's assignments. Called when a new week begins. */
+/** Posts every assignment of the phase that starts now. All of them are due at the end of the phase. */
 export function postTasks(s: GameState): void {
-  const week = s.time.week;
-  for (const a of s.active) {
-    const c = getCourse(a.courseId);
-    const schedule = BALANCE.tasks.schedule[c.workload] ?? [];
-    if (!schedule.includes(week)) continue;
-    const isFinal = week === schedule[schedule.length - 1] && schedule.length > 1;
-    s.tasks.push({
-      id: `${c.id}-${absWeek(s.time)}`,
-      courseId: c.id,
-      title: taskTitle(c, isFinal),
-      effort: isFinal ? 2 : 1,
-      remaining: isFinal ? 2 : 1,
-      postedWeek: week,
-      dueWeek: week + BALANCE.tasks.dueAfterWeeks,
-    });
+  const { start, end } = phaseWeeks(s.time.week);
+  const termStart = absWeek(s.time) - s.time.week;
+  for (let week = start; week <= end; week += 1) {
+    for (const a of s.active) {
+      const c = getCourse(a.courseId);
+      const schedule = BALANCE.tasks.schedule[c.workload] ?? [];
+      if (!schedule.includes(week)) continue;
+      const isFinal = week === schedule[schedule.length - 1] && schedule.length > 1;
+      s.tasks.push({
+        id: `${c.id}-${termStart + week}`,
+        courseId: c.id,
+        title: taskTitle(c, isFinal),
+        effort: isFinal ? 2 : 1,
+        remaining: isFinal ? 2 : 1,
+        postedWeek: week,
+        dueWeek: end,
+      });
+    }
   }
 }
 

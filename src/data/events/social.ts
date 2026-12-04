@@ -20,7 +20,7 @@ export const SOCIAL_EVENTS: GameEvent[] = [
         preview: { social: 1, money: -1, stamina: -1 },
         outcomes: [
           { weight: 60, text: '終電を逃して朝まで語り明かした。この夜のことはたぶん一生忘れない。', tone: 'good', effects: { stats: { social: 7, happiness: 6, stress: -8, money: -5000, stamina: -12 } } },
-          { weight: 40, text: '盛り上がりすぎて二日酔い。今週は思うように動けない。', tone: 'bad', effects: { stats: { social: 6, happiness: 3, money: -6000, stamina: -15 }, apModifier: -1 } },
+          { weight: 40, text: '盛り上がりすぎて二日酔い。数日は思うように動けない。', tone: 'bad', effects: { stats: { social: 6, happiness: 3, money: -6000, stamina: -15 }, apModifier: -1 } },
         ],
       },
       {

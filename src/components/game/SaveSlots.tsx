@@ -2,7 +2,7 @@ import { Play, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { getEnding } from '../../data/endings';
 import { formatGpa } from '../../game/grades';
-import { TERM_LABEL } from '../../game/time';
+import { phaseName, TERM_LABEL } from '../../game/time';
 import { cn, relativeTime, yen } from '../../utils/format';
 import { deleteSave, listSaves, type SaveSummary } from '../../utils/save';
 import { Avatar } from '../ui/Avatar';
@@ -13,7 +13,7 @@ function progressText(s: SaveSummary): string {
   if (s.endingId) return `エンディング：${getEnding(s.endingId).title}`;
   if (s.phase === 'registration') return `${s.year}年${TERM_LABEL[s.term]} 履修登録`;
   if (s.phase === 'vacation') return `${s.year}年 ${s.term === 'spring' ? '夏休み' : '春休み'}`;
-  return `${s.year}年${TERM_LABEL[s.term]} 第${s.week}週`;
+  return `${s.year}年${TERM_LABEL[s.term]} ${phaseName(s.week)}`;
 }
 
 export function SaveSlots({

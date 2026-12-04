@@ -4,6 +4,7 @@ import { BALANCE } from '../../config/balance';
 import { getCourse } from '../../data/courses';
 import { STAT_META } from '../../data/stats';
 import { attendanceRate, weeklyAp } from '../../game/courses';
+import { phaseWeeks } from '../../game/time';
 import { useGameState } from '../../hooks/useGameState';
 import { useGame } from '../../stores/gameStore';
 import type { StatKey } from '../../types/game';
@@ -25,7 +26,7 @@ export function WeekTimetable() {
 
   return (
     <Panel
-      title="今週の時間割"
+      title="時間割（毎週）"
       action={<span className="text-[12px] text-ink-3">授業で {ap.classCost}AP 使用</span>}
       data-tutorial="timetable"
     >
@@ -84,7 +85,7 @@ export function TaskList() {
           <AnimatePresence initial={false}>
             {tasks.map((t) => {
               const c = getCourse(t.courseId);
-              const urgent = t.dueWeek <= g.time.week;
+              const urgent = t.dueWeek <= phaseWeeks(g.time.week).end;
               return (
                 <motion.li
                   key={t.id}
@@ -101,7 +102,7 @@ export function TaskList() {
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     <span className={cn('rounded-full px-2 text-[10px] leading-5 font-bold', urgent ? 'bg-brick-soft text-brick' : 'bg-surface-3 text-ink-2')}>
-                      {urgent ? '今週締切' : '来週締切'}
+                      {urgent ? 'この期間が締切' : '次の期間が締切'}
                     </span>
                     <span className="flex gap-0.5" aria-label={`残りの作業量 ${t.remaining}`}>
                       {Array.from({ length: t.effort }, (_, i) => (
@@ -125,14 +126,14 @@ export function WeekReportCard() {
   const r = g.lastReport;
   if (!r) {
     return (
-      <Panel title="先週のまとめ">
-        <p className="text-[13px] text-ink-2">新しい学期が始まりました。最初の週の計画を立てましょう。</p>
+      <Panel title="前の期間のまとめ">
+        <p className="text-[13px] text-ink-2">新しい学期が始まりました。最初の3週間の過ごし方を決めましょう。</p>
       </Panel>
     );
   }
   const keys = (Object.keys(r.deltas) as StatKey[]).filter((k) => Math.abs(r.deltas[k] ?? 0) >= 0.5 && k !== 'money');
   return (
-    <Panel title="先週のまとめ" action={<span className="text-[12px] text-ink-3">{r.label}</span>}>
+    <Panel title="前の期間のまとめ" action={<span className="text-[12px] text-ink-3">{r.label}</span>}>
       <motion.div key={r.label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-1.5">
           {r.deltas.money !== undefined && (

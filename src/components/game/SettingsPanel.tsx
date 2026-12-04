@@ -29,7 +29,7 @@ export function SettingsPanel({ inGame = false }: { inGame?: boolean }) {
 
   return (
     <div>
-      <Row title="効果音" desc="ボタンや週送り、実績獲得の音">
+      <Row title="効果音" desc="ボタンやターン送り、実績獲得の音">
         <Toggle
           checked={settings.sound}
           onChange={(v) => {
@@ -71,8 +71,8 @@ export function SettingsPanel({ inGame = false }: { inGame?: boolean }) {
       <Row title="アニメーションを減らす" desc="動きが苦手な方向け">
         <Toggle checked={settings.reduceMotion} onChange={(v) => update({ reduceMotion: v })} label="アニメーションを減らす" />
       </Row>
-      <Row title="先週の計画を引き継ぐ" desc="オンにすると、同じ行動を毎週選び直す手間が省けます">
-        <Toggle checked={settings.keepPlan} onChange={(v) => update({ keepPlan: v })} label="先週の計画を引き継ぐ" />
+      <Row title="前の期間の計画を引き継ぐ" desc="オンにすると、同じ過ごし方を選び直す手間が省けます">
+        <Toggle checked={settings.keepPlan} onChange={(v) => update({ keepPlan: v })} label="前の期間の計画を引き継ぐ" />
       </Row>
       <Row title="チュートリアル" desc={inGame ? '画面の見方をもう一度表示します' : '次にゲームを始めたときに表示します'}>
         <Button

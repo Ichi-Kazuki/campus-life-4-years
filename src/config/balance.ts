@@ -5,13 +5,15 @@ import type { Grade, StatKey, Stats } from '../types/game';
  * Engine code should read from BALANCE instead of hard-coding values.
  */
 export const BALANCE = {
-  saveVersion: 1,
+  saveVersion: 2,
   startCalendarYear: 2027,
 
   time: {
     weeksPerTerm: 10,
     /** The last week of each term is the exam week. */
     examWeek: 10,
+    /** One turn covers this many class weeks: 1–3, 4–6, 7–9, then the exam week. */
+    weeksPerPhase: 3,
     years: 4,
   },
 
@@ -56,7 +58,7 @@ export const BALANCE = {
   /** Weekly passive changes. */
   drift: {
     staminaRecovery: 11,
-    stressDecay: 3,
+    stressDecay: 3.5,
     socialDecay: 0.9,
     happinessPull: 0.25,
     happinessBase: 42,
@@ -132,9 +134,9 @@ export const BALANCE = {
   },
 
   events: {
-    baseChance: 0.58,
-    secondChance: 0.2,
-    maxPerWeek: 3,
+    /** Chances of a 1st, 2nd and 3rd random event, rolled once per phase. */
+    phaseChances: [0.95, 0.65, 0.3],
+    maxPerPhase: 3,
     defaultCooldown: 10,
     /** Positive growth from events is scaled down so events flavour a run rather than define it. */
     growthScale: 0.7,

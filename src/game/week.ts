@@ -11,7 +11,7 @@ import { enterExamWeek } from './exams';
 import { hasPassed } from './grades';
 import { takeSnapshot } from './history';
 import { postTasks, processMissedTasks } from './tasks';
-import { timeLabel } from './time';
+import { phaseLabel, phaseWeeks } from './time';
 
 function attendClasses(s: GameState, tracker: DeltaTracker): { attended: number; skipped: number } {
   const cfg = BALANCE.classes;
@@ -103,49 +103,92 @@ function thresholdEvents(s: GameState): void {
   }
 }
 
-/** Resolves the current week and moves to the next one (or into exam week). */
+/** Simulates one class week with the current plan. */
+function simulateWeek(s: GameState, rng: Rng, tracker: DeltaTracker, free: number) {
+  const classes = attendClasses(s, tracker);
+  const plan = applyPlan(s, rng, tracker);
+
+  const leftover = free - planCost(s.plan);
+  if (leftover > 0) addStat(s, 'stamina', (leftover / 0.5) * BALANCE.ap.leftoverStaminaPerHalf, tracker);
+
+  const missed = processMissedTasks(s, tracker);
+  passiveDrift(s, tracker);
+  s.counters.weeks = (s.counters.weeks ?? 0) + 1;
+  s.time = { ...s.time, week: s.time.week + 1 };
+  takeSnapshot(s);
+  return { classes, plan, missed };
+}
+
+/**
+ * Resolves the current phase (three class weeks with the same weekly plan) and moves to the
+ * next phase, or into exam week.
+ */
 export function advanceWeek(s: GameState, rng: Rng): void {
   if (s.phase !== 'planning' || s.eventQueue.length > 0) return;
   const ap = weeklyAp(s);
   if (planCost(s.plan) > ap.free) return;
 
   const tracker: DeltaTracker = {};
-  const label = timeLabel(s.time);
-  const classes = attendClasses(s, tracker);
-  const plan = applyPlan(s, rng, tracker);
+  const label = phaseLabel(s.time.week);
+  const { end } = phaseWeeks(s.time.week);
+  const weeks = end - s.time.week + 1;
 
-  const leftover = ap.free - planCost(s.plan);
-  if (leftover > 0) addStat(s, 'stamina', (leftover / 0.5) * BALANCE.ap.leftoverStaminaPerHalf, tracker);
+  let earned = 0;
+  let tasksCompleted = 0;
+  let missed = 0;
+  let attended = 0;
+  let skipped = 0;
+  const notes: string[] = [];
+  let collapsed = false;
 
-  const missed = processMissedTasks(s, tracker);
-  passiveDrift(s, tracker);
-  s.counters.weeks = (s.counters.weeks ?? 0) + 1;
+  for (let i = 0; i < weeks; i += 1) {
+    const w = simulateWeek(s, rng, tracker, ap.free);
+    earned += w.plan.earned;
+    tasksCompleted += w.plan.tasksCompleted;
+    missed += w.missed;
+    attended += w.classes.attended;
+    skipped += w.classes.skipped;
+    notes.push(...w.plan.notes);
+    // Running out of stamina mid-phase: the plan is dropped and the rest of the phase is spent resting.
+    if (s.stats.stamina <= 3 && i < weeks - 1) {
+      collapsed = true;
+      const plan = s.plan;
+      s.plan = [];
+      for (let r = i + 1; r < weeks; r += 1) {
+        const rest = simulateWeek(s, rng, tracker, ap.free);
+        missed += rest.missed;
+        attended += rest.classes.attended;
+        skipped += rest.classes.skipped;
+      }
+      s.plan = plan;
+      notes.push('体力が尽き、残りの週は予定をこなせなかった');
+      break;
+    }
+  }
   s.apModifier = 0;
 
-  const notes = [...plan.notes];
-  if (plan.earned > 0) notes.unshift(`アルバイトで ¥${plan.earned.toLocaleString()} 稼いだ`);
-  if (plan.tasksCompleted > 0) notes.unshift(`課題を${plan.tasksCompleted}件提出した`);
+  if (earned > 0) notes.unshift(`アルバイトで ¥${earned.toLocaleString()} 稼いだ`);
+  if (tasksCompleted > 0) notes.unshift(`課題を${tasksCompleted}件提出した`);
   if (missed > 0) notes.unshift(`課題を${missed}件出しそびれた`);
-  if (classes.skipped > 0) notes.push(`授業を${classes.skipped}コマ欠席した`);
+  if (skipped > 0) notes.push(`授業を${skipped}コマ欠席した`);
 
   const report: WeekReport = {
     label,
     deltas: tracker,
     notes: [...new Set(notes)],
-    tasksCompleted: plan.tasksCompleted,
+    tasksCompleted,
     tasksMissed: missed,
-    attended: classes.attended,
-    skipped: classes.skipped,
+    attended,
+    skipped,
   };
   s.lastReport = report;
 
-  s.time = { ...s.time, week: s.time.week + 1 };
-  takeSnapshot(s);
   if (s.time.week >= BALANCE.time.examWeek) {
     enterExamWeek(s);
     return;
   }
   postTasks(s);
+  if (collapsed) triggerEvent(s, 'collapse', 6);
   thresholdEvents(s);
   rollEvents(s, rng);
 }

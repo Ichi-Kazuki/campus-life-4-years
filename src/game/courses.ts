@@ -138,8 +138,10 @@ export function weeklyAp(s: GameState): ApBreakdown {
   const slots = s.active.reduce((sum, a) => (a.skip ? sum : sum + getCourse(a.courseId).slots.length), 0);
   const classCost = slots * classCostPerSlot;
   const penalty = s.stats.stamina < lowStaminaThreshold ? lowStaminaPenalty : 0;
-  const free = Math.max(minFree, weeklyBudget - classCost + s.apModifier - penalty);
-  return { budget: weeklyBudget, classCost, modifier: s.apModifier, penalty, free };
+  // Event AP modifiers are written as hours lost in one stretch; spread them over the phase's weeks.
+  const modifier = Math.round((s.apModifier / BALANCE.time.weeksPerPhase) * 2) / 2;
+  const free = Math.max(minFree, weeklyBudget - classCost + modifier - penalty);
+  return { budget: weeklyBudget, classCost, modifier, penalty, free };
 }
 
 export function attendanceRate(a: ActiveCourse): number {

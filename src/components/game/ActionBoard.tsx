@@ -99,7 +99,7 @@ export function ActionBoard({ category, onCategory }: { category: ActionCategory
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="actions-title" className="text-[15px] font-bold">
-            今週の行動を選ぶ
+            1週間の過ごし方を選ぶ（3週続く）
           </h2>
           <p className="text-[12px] text-ink-3">カードを押すと下の計画に追加されます。同じ行動を何回選んでも構いません。</p>
         </div>

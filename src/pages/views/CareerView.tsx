@@ -131,12 +131,12 @@ function JobPanel({ g }: { g: GameState }) {
       <Panel title="選考スケジュール">
         <Milestones
           items={[
-            { when: '3年秋 第2週', what: '合同企業説明会', done: g.time.year > 3 || (g.time.year === 3 && g.time.term === 'fall' && g.time.week > 2) },
-            { when: '4年春 第2週', what: '一次面接', done: g.time.year === 4 && (g.time.term === 'fall' || g.time.week > 2) },
-            { when: '4年春 第4週', what: 'グループディスカッション', done: g.time.year === 4 && (g.time.term === 'fall' || g.time.week > 4) },
-            { when: '4年春 第6週', what: '最終面接', done: g.time.year === 4 && (g.time.term === 'fall' || g.time.week > 6) },
-            { when: '4年春 第7週', what: '内定通知', done: g.career.hiringRound >= 1 },
-            { when: '4年秋 第3週', what: '秋採用（内定がない場合）', done: g.career.hiringRound >= 2 },
+            { when: '3年秋 序盤', what: '合同企業説明会', done: g.time.year > 3 || (g.time.year === 3 && g.time.term === 'fall' && g.time.week > 2) },
+            { when: '4年春 序盤', what: '一次面接', done: g.time.year === 4 && (g.time.term === 'fall' || g.time.week > 2) },
+            { when: '4年春 中盤', what: 'グループディスカッション', done: g.time.year === 4 && (g.time.term === 'fall' || g.time.week > 4) },
+            { when: '4年春 中盤', what: '最終面接', done: g.time.year === 4 && (g.time.term === 'fall' || g.time.week > 6) },
+            { when: '4年春 追い込み', what: '内定通知', done: g.career.hiringRound >= 1 },
+            { when: '4年秋 序盤', what: '秋採用（内定がない場合）', done: g.career.hiringRound >= 2 },
           ]}
         />
       </Panel>
@@ -150,12 +150,12 @@ function ExamPathPanel({ g }: { g: GameState }) {
     const o = outlook(gradScore(g), BALANCE.career.gradPassScore);
     return (
       <Panel title="院試の見通し" action={<Chip tone={TONE[o.tone]}>{o.label}</Chip>}>
-        <p className="mb-3 text-[13px] text-ink-2">GPA、数理系科目の成績、院試対策、研究経験、英語力で評価されます。4年の夏に受験し、秋の第1週に発表です。</p>
+        <p className="mb-3 text-[13px] text-ink-2">GPA、数理系科目の成績、院試対策、研究経験、英語力で評価されます。4年の夏に受験し、秋学期の序盤に発表です。</p>
         <Milestones
           items={[
-            { when: '3年春 第6週', what: '大学院説明会', done: g.flags.gradInterest === true },
+            { when: '3年春 中盤', what: '大学院説明会', done: g.flags.gradInterest === true },
             { when: '4年 夏休み', what: '院試（筆記・面接）', done: g.time.year === 4 && g.time.term === 'fall' },
-            { when: '4年秋 第1週', what: '合格発表', done: g.career.gradResult !== null },
+            { when: '4年秋 序盤', what: '合格発表', done: g.career.gradResult !== null },
           ]}
         />
       </Panel>
@@ -168,8 +168,8 @@ function ExamPathPanel({ g }: { g: GameState }) {
         <p className="mb-3 text-[13px] text-ink-2">英語力、GPA、研究経験、出願準備が評価されます。交換留学や推薦状があると有利です。</p>
         <Milestones
           items={[
-            { when: '4年秋 第2週', what: '出願書類の提出', done: g.time.year === 4 && g.time.term === 'fall' && g.time.week > 2 },
-            { when: '4年秋 第8週', what: '合否通知', done: g.career.gradAbroadResult !== null },
+            { when: '4年秋 序盤', what: '出願書類の提出', done: g.time.year === 4 && g.time.term === 'fall' && g.time.week > 2 },
+            { when: '4年秋 追い込み', what: '合否通知', done: g.career.gradAbroadResult !== null },
           ]}
         />
       </Panel>
@@ -182,9 +182,9 @@ function ExamPathPanel({ g }: { g: GameState }) {
         <p className="mb-3 text-[13px] text-ink-2">一次試験は試験対策と学力、面接は人柄と評判が鍵です。</p>
         <Milestones
           items={[
-            { when: '4年春 第8週', what: '一次試験', done: g.career.civilFirst !== null },
+            { when: '4年春 追い込み', what: '一次試験', done: g.career.civilFirst !== null },
             { when: '4年 夏休み', what: '面接試験', done: g.career.civilFirst === 'pass' && g.time.term === 'fall' },
-            { when: '4年秋 第1週', what: '最終合格発表', done: g.career.civilResult !== null },
+            { when: '4年秋 序盤', what: '最終合格発表', done: g.career.civilResult !== null },
           ]}
         />
       </Panel>
@@ -195,7 +195,7 @@ function ExamPathPanel({ g }: { g: GameState }) {
     return (
       <Panel title="起業の見通し" action={<Chip tone={TONE[o.tone]}>{o.label}</Chip>}>
         <p className="mb-3 text-[13px] text-ink-2">起業準備、スキル、仲間（友人関係）、キャリア力、そして資金。4年秋のピッチコンテストで出資を勝ち取れるか。</p>
-        <Milestones items={[{ when: '4年秋 第5週', what: 'ピッチコンテスト', done: g.career.startupResult !== null }]} />
+        <Milestones items={[{ when: '4年秋 中盤', what: 'ピッチコンテスト', done: g.career.startupResult !== null }]} />
       </Panel>
     );
   }
