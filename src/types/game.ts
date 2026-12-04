@@ -274,4 +274,6 @@ export interface GameState {
   totalEarned: number;
   opportunities: OpportunityState;
   goal: GoalState;
+  /** Relationship with each fixed character, 0–100. Missing = not met yet. */
+  bonds: Record<string, number>;
 }

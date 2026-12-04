@@ -1,4 +1,5 @@
 import { BALANCE, STAT_KEYS } from '../config/balance';
+import { getCast } from '../data/cast';
 import type { Effects } from '../types/content';
 import type { GameState, ProgressKey } from '../types/game';
 import type { Rng } from './rng';
@@ -37,6 +38,13 @@ export function applyEffects(s: GameState, e: Effects | undefined, rng: Rng, tra
     if (completed > 0) extra.push(`課題を${completed}件片付けた`);
   }
   if (e.apModifier) s.apModifier += e.apModifier;
+  if (e.bonds) {
+    for (const [id, v] of Object.entries(e.bonds)) {
+      s.bonds[id] = Math.min(100, Math.max(0, (s.bonds[id] ?? 0) + v));
+      const name = getCast(id)?.name;
+      if (name && v !== 0) extra.push(v >= 10 ? `${name}との距離がぐっと縮まった` : v > 0 ? `${name}との距離が少し縮まった` : `${name}との間に、少し距離ができた`);
+    }
+  }
   if (e.schedule) {
     const now = absWeek(s.time);
     for (const sch of e.schedule) s.scheduled.push({ eventId: sch.eventId, at: now + sch.inWeeks });

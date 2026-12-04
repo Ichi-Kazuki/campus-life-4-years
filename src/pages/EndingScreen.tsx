@@ -11,6 +11,7 @@ import { Panel } from '../components/ui/Panel';
 import { ACHIEVEMENTS, getAchievement } from '../data/achievements';
 import { getDepartment, getPersonality, UNIVERSITY } from '../data/characters';
 import { ENDINGS, getArchetype, getEnding } from '../data/endings';
+import { minatoEpilogue } from '../data/cast';
 import { gradeDistribution, formatGpa } from '../game/grades';
 import { highlights, termGpaSeries } from '../game/report';
 import { useGameState } from '../hooks/useGameState';
@@ -36,6 +37,7 @@ export function EndingScreen() {
   const dist = gradeDistribution(g.records);
   const seenCount = ENDINGS.filter((e) => seen[e.id]).length;
   const celebrate = ending.tier === 'legendary' || ending.tier === 'great';
+  const epilogue = minatoEpilogue(g);
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -126,6 +128,22 @@ export function EndingScreen() {
             ))}
           </div>
         </div>
+
+        {epilogue && (
+          <motion.section
+            className="rounded-panel border border-line bg-surface p-5 sm:p-6"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.2 }}
+            aria-labelledby="epilogue-title"
+          >
+            <p className="text-[11px] font-bold text-ink-3">湊のこと</p>
+            <h2 id="epilogue-title" className="mt-1 text-lg font-bold">
+              {epilogue.title}
+            </h2>
+            <p className="mt-2 text-[14px] leading-[1.9] text-ink-2">{epilogue.text}</p>
+          </motion.section>
+        )}
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title="GPAの推移">

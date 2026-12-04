@@ -3,10 +3,12 @@ import { ACADEMIC_EVENTS } from './academic';
 import { CAREER_RANDOM_EVENTS, LIFE_EVENTS, MONEY_EVENTS } from './life';
 import { SOCIAL_EVENTS } from './social';
 import { STORY_EVENTS } from './story';
+import { CAST_EVENTS } from './cast';
 
 /** All events. To add one, write it in the matching file; ids must be unique. */
 export const EVENTS: GameEvent[] = [
   ...STORY_EVENTS,
+  ...CAST_EVENTS,
   ...SOCIAL_EVENTS,
   ...ACADEMIC_EVENTS,
   ...CAREER_RANDOM_EVENTS,

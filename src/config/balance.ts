@@ -5,7 +5,7 @@ import type { Grade, StatKey, Stats } from '../types/game';
  * Engine code should read from BALANCE instead of hard-coding values.
  */
 export const BALANCE = {
-  saveVersion: 3,
+  saveVersion: 4,
   startCalendarYear: 2027,
 
   time: {

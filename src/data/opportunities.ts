@@ -1,6 +1,7 @@
 import type { OpportunityDef } from '../types/content';
 import type { GameState } from '../types/game';
 import { gpa, notAbroad } from './events/helpers';
+import { minatoAround, minatoPath } from './cast';
 
 const year = (s: GameState) => s.time.year;
 const path = (s: GameState) => s.career.path;
@@ -10,6 +11,67 @@ const path = (s: GameState) => s.career.path;
  * every week of the phase. Effects are sized like events (growth stats are scaled by events.growthScale).
  */
 export const OPPORTUNITIES: OpportunityDef[] = [
+  // ───────── 湊 ─────────
+  {
+    id: 'opp_minato_lunch',
+    title: '湊に学食に誘われた',
+    description: '「今日の日替わり、唐揚げらしいぜ。行こ行こ」 湊が手招きしている。',
+    category: 'social',
+    icon: 'Utensils',
+    cost: 1,
+    cooldown: 3,
+    when: (s) => notAbroad(s) && minatoAround(s),
+    weight: 2.5,
+    effects: { bonds: { minato: 6 }, stats: { happiness: 3, social: 2, money: -800 } },
+    result: '湊と学食で昼を食べた。くだらない話で腹が痛くなった',
+    declined: { effects: { bonds: { minato: -2 } }, note: '湊の誘いを断った', warning: '断ると湊との関係が少し下がる' },
+    tags: ['湊との関係↑'],
+  },
+  {
+    id: 'opp_minato_study',
+    title: '湊とテスト勉強',
+    description: '「頼む、ノート見せて！ 代わりに夜食おごるから」 湊と二人で、図書館の閉館まで粘る。',
+    category: 'study',
+    icon: 'NotebookPen',
+    cost: 1,
+    cooldown: 3,
+    when: (s) => notAbroad(s) && minatoAround(s) && s.time.week >= 4,
+    weight: 2,
+    effects: { bonds: { minato: 5 }, understanding: 5, stats: { social: 1 } },
+    result: '湊に教えるうちに、自分の理解も深まった',
+    tags: ['湊との関係↑', '全科目の理解↑'],
+  },
+  {
+    id: 'opp_minato_night',
+    title: '湊と夜の散歩',
+    description: '「眠れなくてさ。ちょっと歩かない？」 深夜のコンビニまで、遠回りして歩く。',
+    category: 'life',
+    icon: 'Moon',
+    cost: 1,
+    cooldown: 3,
+    when: (s) => notAbroad(s) && minatoAround(s) && s.time.year >= 2,
+    weight: 1.5,
+    effects: { bonds: { minato: 7 }, stats: { stress: -8, happiness: 3, stamina: -4 } },
+    result: '湊と夜道を歩いた。将来のことを、少しだけ真面目に話した',
+    tags: ['湊との関係↑'],
+  },
+  {
+    id: 'opp_minato_call',
+    title: '湊から電話がきた',
+    description: '「店、今日は早じまい。ちょっと話そうぜ」 長野の湊から、久しぶりの電話。',
+    category: 'social',
+    icon: 'Smartphone',
+    cost: 1,
+    cooldown: 3,
+    abroad: 'ok',
+    when: (s) => minatoPath(s) === 'left',
+    weight: 2.5,
+    effects: { bonds: { minato: 6 }, stats: { happiness: 4, stress: -5 } },
+    result: '湊と長電話した。離れていても、話し始めるといつもの調子だった',
+    declined: { effects: { bonds: { minato: -2 } }, note: '湊の電話に出られなかった', warning: '出ないと湊との関係が少し下がる' },
+    tags: ['湊との関係↑'],
+  },
+
   // ───────── 交流 ─────────
   {
     id: 'opp_nomikai',

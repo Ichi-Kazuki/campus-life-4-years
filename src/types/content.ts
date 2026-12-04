@@ -41,6 +41,8 @@ export interface Effects {
   understanding?: number;
   taskEffort?: number;
   apModifier?: number;
+  /** Changes to relationships with the fixed cast (0–100), keyed by character id. */
+  bonds?: Record<string, number>;
   schedule?: { eventId: string; inWeeks: number }[];
   log?: string;
   /** Escape hatch for logic that does not fit the declarative fields. Returns an extra line for the result text. */

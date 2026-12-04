@@ -248,6 +248,23 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     hidden: true,
     check: (s) => s.career.startupResult === 'success',
   },
+  {
+    id: 'minato_stayed',
+    title: '隣の席は空けておく',
+    description: '湊が大学に残る',
+    icon: 'Handshake',
+    rarity: 'rare',
+    hidden: true,
+    check: (s) => s.flags.minatoPath === 'stayed',
+  },
+  {
+    id: 'minato_best_friend',
+    title: '四年間の親友',
+    description: '湊との関係を「かけがえのない友」にして卒業を迎える',
+    icon: 'Heart',
+    rarity: 'epic',
+    check: (s) => s.flags.graduated === true && (s.bonds.minato ?? 0) >= 85,
+  },
 ];
 
 export function getAchievement(id: string): AchievementDef | undefined {

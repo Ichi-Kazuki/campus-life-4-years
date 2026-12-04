@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Heart } from 'lucide-react';
 import { BALANCE } from '../../config/balance';
 import { getDepartment, getPersonality } from '../../data/characters';
+import { bondLabel, CAST, minatoPath } from '../../data/cast';
 import { PANEL_STATS, PROGRESS_META, STAT_META } from '../../data/stats';
 import { cumulativeGpa, earnedCredits, formatGpa } from '../../game/grades';
 import { toeicScore } from '../../game/stats';
@@ -182,6 +183,43 @@ export function StatusPanel() {
           )}
         </div>
       )}
+
+      <CastPanel g={g} />
+    </div>
+  );
+}
+
+/** Relationships with the fixed cast, once met. */
+function CastPanel({ g }: { g: GameState }) {
+  const met = CAST.filter((c) => g.bonds[c.id] !== undefined);
+  if (met.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4" aria-label="人間関係">
+      <p className="text-[11px] font-bold text-ink-3">人間関係</p>
+      {met.map((c) => {
+        const v = g.bonds[c.id] ?? 0;
+        const away = c.id === 'minato' && minatoPath(g) === 'left';
+        return (
+          <div key={c.id} title={c.bio}>
+            <div className="mb-1 flex items-center justify-between gap-2 text-[12px]">
+              <span className="flex min-w-0 items-center gap-1.5 font-bold text-ink-2">
+                <span
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold"
+                  style={{ background: `color-mix(in srgb, ${c.color} 18%, transparent)`, color: c.color }}
+                >
+                  {c.name.slice(0, 1)}
+                </span>
+                <span className="truncate">{c.fullName}</span>
+                <span className="shrink-0 font-medium text-ink-3">{away ? '長野' : c.role}</span>
+              </span>
+              <span className="shrink-0 text-[11px] font-bold" style={{ color: c.color }}>
+                {bondLabel(v)}
+              </span>
+            </div>
+            <ProgressBar value={v} color={c.color} height={4} />
+          </div>
+        );
+      })}
     </div>
   );
 }
