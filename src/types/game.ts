@@ -226,6 +226,18 @@ export interface EndingResult {
   credits: number;
 }
 
+export interface OpportunityState {
+  offered: string[];
+  taken: string[];
+}
+
+export interface GoalState {
+  /** Candidates to choose from at the start of the term; empty once chosen. */
+  choices: string[];
+  id: string | null;
+  base: Record<string, number>;
+}
+
 export interface GameState {
   version: number;
   runId: string;
@@ -260,4 +272,6 @@ export interface GameState {
   ceremonies: Ceremony[];
   ending: EndingResult | null;
   totalEarned: number;
+  opportunities: OpportunityState;
+  goal: GoalState;
 }

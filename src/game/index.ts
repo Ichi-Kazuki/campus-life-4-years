@@ -13,6 +13,8 @@ import { advanceWeek } from './week';
 import { confirmRegistration, continueFromResults, dropOut, finishVacation, type VacationOutcome } from './term';
 import { planCost, sanitizePlan } from './actions';
 import { getAction } from '../data/actions';
+import { canTake } from './opportunities';
+import { chooseGoal } from './goals';
 
 export interface StepResult<T = undefined> {
   state: GameState;
@@ -50,6 +52,19 @@ export const Game = {
     step(s, (d) => {
       d.plan = [];
     }),
+
+  toggleOpportunity: (s: GameState, id: string) =>
+    step(s, (d) => {
+      if (d.phase !== 'planning') return;
+      const taken = d.opportunities.taken;
+      if (taken.includes(id)) {
+        d.opportunities.taken = taken.filter((x) => x !== id);
+        return;
+      }
+      if (canTake(d, id, weeklyAp(d).free - planCost(d.plan))) taken.push(id);
+    }),
+
+  chooseGoal: (s: GameState, id: string) => step(s, (d) => chooseGoal(d, id)),
 
   toggleSkip: (s: GameState, courseId: string) =>
     step(s, (d) => {

@@ -1,3 +1,5 @@
+import { rollOpportunities, settleOpportunities } from './opportunities';
+import { goalPending } from './goals';
 import { BALANCE } from '../config/balance';
 import { getCourse } from '../data/courses';
 import type { GameState, WeekReport } from '../types/game';
@@ -126,7 +128,7 @@ function simulateWeek(s: GameState, rng: Rng, tracker: DeltaTracker, free: numbe
 export function advanceWeek(s: GameState, rng: Rng): void {
   if (s.phase !== 'planning' || s.eventQueue.length > 0) return;
   const ap = weeklyAp(s);
-  if (planCost(s.plan) > ap.free) return;
+  if (planCost(s.plan) > ap.free || goalPending(s)) return;
 
   const tracker: DeltaTracker = {};
   const label = phaseLabel(s.time.week);
@@ -140,6 +142,10 @@ export function advanceWeek(s: GameState, rng: Rng): void {
   let skipped = 0;
   const notes: string[] = [];
   let collapsed = false;
+
+  // Opportunities taken this phase pay off (or declined ones cost) before the weeks are played,
+  // so a study group's help reaches this phase's assignments.
+  notes.push(...settleOpportunities(s, rng, tracker));
 
   for (let i = 0; i < weeks; i += 1) {
     const w = simulateWeek(s, rng, tracker, ap.free);
@@ -191,4 +197,5 @@ export function advanceWeek(s: GameState, rng: Rng): void {
   if (collapsed) triggerEvent(s, 'collapse', 6);
   thresholdEvents(s);
   rollEvents(s, rng);
+  rollOpportunities(s, rng);
 }

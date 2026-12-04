@@ -1,3 +1,5 @@
+import { rollOpportunities } from './opportunities';
+import { offerGoals } from './goals';
 import { BALANCE } from '../config/balance';
 import { getCourse } from '../data/courses';
 import { getVacationActivity } from '../data/vacations';
@@ -23,6 +25,8 @@ export function confirmRegistration(s: GameState, ids: string[], rng: Rng): bool
   s.results = null;
   postTasks(s);
   rollEvents(s, rng);
+  rollOpportunities(s, rng);
+  offerGoals(s, rng);
   takeSnapshot(s);
   return true;
 }

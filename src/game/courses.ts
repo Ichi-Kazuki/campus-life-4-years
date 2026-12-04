@@ -1,3 +1,4 @@
+import { opportunityCost } from './opportunities';
 import { BALANCE } from '../config/balance';
 import { ABROAD_COURSES, COURSES, getCourse } from '../data/courses';
 import type { CourseDef } from '../types/content';
@@ -130,6 +131,8 @@ export interface ApBreakdown {
   classCost: number;
   modifier: number;
   penalty: number;
+  /** Weekly AP taken by opportunities accepted this phase. */
+  committed: number;
   free: number;
 }
 
@@ -140,8 +143,9 @@ export function weeklyAp(s: GameState): ApBreakdown {
   const penalty = s.stats.stamina < lowStaminaThreshold ? lowStaminaPenalty : 0;
   // Event AP modifiers are written as hours lost in one stretch; spread them over the phase's weeks.
   const modifier = Math.round((s.apModifier / BALANCE.time.weeksPerPhase) * 2) / 2;
-  const free = Math.max(minFree, weeklyBudget - classCost + modifier - penalty);
-  return { budget: weeklyBudget, classCost, modifier, penalty, free };
+  const committed = opportunityCost(s);
+  const free = Math.max(0, Math.max(minFree, weeklyBudget - classCost + modifier - penalty) - committed);
+  return { budget: weeklyBudget, classCost, modifier, penalty, committed, free };
 }
 
 export function attendanceRate(a: ActiveCourse): number {

@@ -4,6 +4,7 @@ import { getAction } from '../../data/actions';
 import { planCost } from '../../game/actions';
 import { weeklyAp } from '../../game/courses';
 import { phaseWeeks } from '../../game/time';
+import { goalPending } from '../../game/goals';
 import { useGameState } from '../../hooks/useGameState';
 import { useGame } from '../../stores/gameStore';
 import { cn } from '../../utils/format';
@@ -40,7 +41,8 @@ export function PlanBar() {
   const left = ap.free - used;
   const dueNow = g.tasks.filter((t) => t.dueWeek <= phaseWeeks(g.time.week).end).length;
   const plansStudy = g.plan.some((id) => (getAction(id)?.taskEffort ?? 0) > 0);
-  const blocked = g.eventQueue.length > 0;
+  const needsGoal = goalPending(g);
+  const blocked = g.eventQueue.length > 0 || needsGoal;
 
   return (
     <div
@@ -55,6 +57,7 @@ export function PlanBar() {
               {left % 1 === 0 ? left : left.toFixed(1)}
               <span className="ml-0.5 text-[11px] font-medium text-ink-3">/ {ap.free}AP</span>
             </p>
+            {ap.committed > 0 && <p className="text-[10px] font-bold text-ink-3">チャンスで −{ap.committed}AP</p>}
           </div>
           <ApPips total={ap.free} used={used} />
         </div>
@@ -95,7 +98,13 @@ export function PlanBar() {
         </div>
 
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2 lg:order-3">
-          {dueNow > 0 && !plansStudy && (
+          {needsGoal && (
+            <span className="hidden items-center gap-1 text-[12px] font-bold text-brick sm:flex">
+              <Icon name="Target" size={14} />
+              学期目標を選んでください
+            </span>
+          )}
+          {dueNow > 0 && !plansStudy && !needsGoal && (
             <span className="hidden items-center gap-1 text-[12px] font-bold text-brick sm:flex">
               <Icon name="Hourglass" size={14} />
               この期間の課題 {dueNow}件
@@ -112,7 +121,7 @@ export function PlanBar() {
             icon={<MoonStar size={18} />}
             onClick={advanceWeek}
             disabled={blocked}
-            title={blocked ? '先にイベントに答えてください' : undefined}
+            title={needsGoal ? '先に今学期の目標を選んでください' : blocked ? '先にイベントに答えてください' : undefined}
           >
             この期間を過ごす
           </Button>

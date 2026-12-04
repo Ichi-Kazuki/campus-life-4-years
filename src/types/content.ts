@@ -154,6 +154,61 @@ export interface GameEvent {
   choices: EventChoice[];
 }
 
+// ───────────────────────── Opportunities ─────────────────────────
+
+/**
+ * A one-off chance offered at the start of a phase. Taking it occupies `cost` AP of every week in the
+ * phase; its effects land when the phase ends. Offered but not taken, `declined` applies instead.
+ */
+export interface OpportunityDef {
+  id: string;
+  title: string;
+  description: string;
+  category: ActionCategory;
+  icon: IconName;
+  /** AP taken from each week of the phase. */
+  cost: number;
+  when?: Condition;
+  weight?: Weight;
+  /** Phases before it can be offered again. Default 4. */
+  cooldown?: number;
+  once?: boolean;
+  /** Abroad terms: offered only if 'ok'. */
+  abroad?: 'ok';
+  effects: Effects;
+  /** One line for the phase report when taken. */
+  result: string;
+  /** What not taking it costs. Shown on the card as a warning. */
+  declined?: { effects: Effects; note: string; warning: string };
+  /** Short labels shown under the card, e.g. "インターン経験". */
+  tags?: string[];
+}
+
+// ───────────────────────── Term goals ─────────────────────────
+
+export interface GoalProgress {
+  current: number;
+  target: number;
+  /** e.g. "+5 / +8" or "¥32,000 / ¥50,000". */
+  label: string;
+}
+
+export interface GoalDef {
+  id: string;
+  title: string;
+  description: string;
+  icon: IconName;
+  when?: Condition;
+  /** Values remembered when the goal is chosen. */
+  baseline: (s: GameState) => Record<string, number>;
+  /** Progress during the term (shown in the UI). Uses the state before exams. */
+  progress: (s: GameState, base: Record<string, number>) => GoalProgress;
+  /** Final check, run when the term's grades come in. */
+  achieved: (s: GameState, base: Record<string, number>, term: { gpa: number | null; allPassed: boolean; missed: number }) => boolean;
+  reward: Effects;
+  rewardText: string;
+}
+
 // ───────────────────────── Character ─────────────────────────
 
 export interface Department {

@@ -3,6 +3,7 @@ import { ActionBoard } from '../../components/game/ActionBoard';
 import { CampusArt } from '../../components/game/CampusArt';
 import { seasonOf, SEASON_LABEL } from '../../components/game/season';
 import { PlanBar } from '../../components/game/PlanBar';
+import { OpportunityBoard, TermGoal } from '../../components/game/PhaseChoices';
 import { TaskList, WeekReportCard, WeekTimetable } from '../../components/game/WeekPanels';
 import { calendarDate, phaseWeeks } from '../../game/time';
 import { useGameState } from '../../hooks/useGameState';
@@ -49,6 +50,8 @@ export function HomeView() {
         </div>
       </section>
 
+      <TermGoal />
+
       <div className="grid gap-4 2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <WeekTimetable />
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-1">
@@ -57,6 +60,7 @@ export function HomeView() {
         </div>
       </div>
 
+      <OpportunityBoard />
       <ActionBoard category={category} onCategory={setCategory} />
       <PlanBar />
     </div>

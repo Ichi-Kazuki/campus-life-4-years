@@ -31,6 +31,8 @@ interface GameStore {
   removeActionAt: (index: number) => void;
   clearPlan: () => void;
   toggleSkip: (courseId: string) => void;
+  toggleOpportunity: (id: string) => void;
+  chooseGoal: (id: string) => void;
   advanceWeek: () => void;
   resolveEvent: (choiceIndex: number) => void;
   dismissResolution: () => void;
@@ -127,6 +129,8 @@ export const useGame = create<GameStore>()((set, get) => {
     removeActionAt: (index) => withGame((g) => commit(Game.removeActionAt(g, index), 'deselect')),
     clearPlan: () => withGame((g) => commit(Game.clearPlan(g), 'deselect')),
     toggleSkip: (courseId) => withGame((g) => commit(Game.toggleSkip(g, courseId), 'click')),
+    toggleOpportunity: (id) => withGame((g) => commit(Game.toggleOpportunity(g, id), 'select')),
+    chooseGoal: (id) => withGame((g) => commit(Game.chooseGoal(g, id), 'select')),
 
     advanceWeek: () =>
       withGame((g) => {

@@ -133,6 +133,14 @@ export const BALANCE = {
     passing: ['A+', 'A', 'B', 'C', 'P'] as Grade[],
   },
 
+  opportunities: {
+    /** Cards offered at the start of each phase. */
+    offered: 3,
+    /** At most this many can be taken in one phase. */
+    maxTaken: 2,
+    cooldownPhases: 4,
+  },
+
   events: {
     /** Chances of a 1st, 2nd and 3rd random event, rolled once per phase. */
     phaseChances: [0.95, 0.65, 0.3],

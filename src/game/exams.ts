@@ -1,3 +1,4 @@
+import { settleGoal } from './goals';
 import { BALANCE } from '../config/balance';
 import { getCourse } from '../data/courses';
 import type { ActiveCourse, CourseRecord, GameState, Grade, SemesterResult } from '../types/game';
@@ -128,6 +129,12 @@ export function takeExams(s: GameState, prep: Record<string, number>, allNighter
 
   s.records.push(...records);
   const termGpa = cumulativeGpa(records);
+  const goalLine = settleGoal(s, rng, {
+    gpa: termGpa,
+    allPassed: records.every((r) => isPassing(r.grade)),
+    missed: s.active.reduce((n, a) => n + a.tasksMissed, 0),
+  });
+  if (goalLine) notes.push(goalLine);
   const newGpa = cumulativeGpa(s.records);
   const termCredits = earnedCredits(records);
   const registered = records.reduce((sum, r) => sum + r.credits, 0);

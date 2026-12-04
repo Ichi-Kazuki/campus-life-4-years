@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../config/balance';
 import { getCompany } from '../data/careers';
+import { getOpportunity } from '../data/opportunities';
 import { getEvent } from '../data/events';
 import { getVacationActivity, VACATION_ACTIVITIES } from '../data/vacations';
 import type { GameState } from '../types/game';
@@ -53,6 +54,41 @@ function register(s: GameState, strategy: Strategy, seed: number) {
 function planWeek(s: GameState, strategy: Strategy, seed: number): GameState {
   const rng = createRng(seed);
   let state = Game.clearPlan(s).state;
+  if (state.goal.id === null && state.goal.choices.length > 0) {
+    const want: Record<Strategy, string[]> = {
+      balanced: ['goal_full_credit', 'goal_friends', 'goal_english'],
+      studious: ['goal_gpa3', 'goal_no_missed_tasks', 'goal_full_credit'],
+      party: ['goal_friends', 'goal_balance'],
+      worker: ['goal_money', 'goal_skill'],
+      career: ['goal_career', 'goal_skill', 'goal_english'],
+      random: [],
+    };
+    const pick = want[strategy].find((id) => state.goal.choices.includes(id)) ?? rng.pick(state.goal.choices);
+    state = Game.chooseGoal(state, pick).state;
+  }
+  // Take opportunities that suit the strategy, keeping enough time for the basics.
+  for (const id of state.opportunities.offered) {
+    const o = getOpportunity(id);
+    if (!o) continue;
+    const likes: Record<Strategy, string[]> = {
+      balanced: ['social', 'study', 'career'],
+      studious: ['study'],
+      party: ['social', 'life'],
+      worker: ['life', 'career'],
+      career: ['career', 'study'],
+      random: ['study', 'life', 'social', 'career'],
+    };
+    const keep = weeklyAp(state).free - o.cost;
+    const studyNeed = Math.ceil(state.tasks.reduce((n, t) => n + t.remaining, 0) / 6);
+    const maxTake = strategy === 'random' ? 2 : 1;
+    if (
+      state.opportunities.taken.length < maxTake &&
+      likes[strategy].includes(o.category) &&
+      keep >= studyNeed + 3 &&
+      (strategy !== 'random' || rng.chance(0.5))
+    )
+      state = Game.toggleOpportunity(state, id).state;
+  }
   if (strategy === 'party' && state.active.length > 0 && rng.chance(0.3)) {
     state = Game.toggleSkip(state, rng.pick(state.active).courseId).state;
   }

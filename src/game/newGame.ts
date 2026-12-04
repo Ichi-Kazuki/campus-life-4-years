@@ -107,6 +107,8 @@ export function createGame(input: NewGameInput): GameState {
     ],
     ending: null,
     totalEarned: 0,
+    opportunities: { offered: [], taken: [] },
+    goal: { choices: [], id: null, base: {} },
   };
   addLog(s, `${UNIVERSITY.name}${getDepartment(input.departmentId).name}に入学した`, 'milestone');
   takeSnapshot(s, '入学');
