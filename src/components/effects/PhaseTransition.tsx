@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { STAT_META } from '../../data/stats';
-import { calendarDate, phaseName, termName } from '../../game/time';
+import { absWeek, calendarDate, phaseName, termName } from '../../game/time';
 import { useGameState } from '../../hooks/useGameState';
 import type { StatKey, WeekReport } from '../../types/game';
 import { cn, signed, yen } from '../../utils/format';
@@ -30,11 +30,13 @@ interface Shown {
  */
 export function PhaseTransition() {
   const g = useGameState();
-  // The report present when the screen opened (e.g. after Continue) is not announced.
-  const [initial] = useState(g.lastReport);
-  const [dismissed, setDismissed] = useState<WeekReport | null>(null);
+  // Every game action copies the whole state, so reports are compared by the phase they belong to,
+  // not by object identity. The phase present when the screen opened (e.g. after Continue) is not announced.
+  const key = g.lastReport ? `${absWeek(g.time)}:${g.lastReport.label}` : null;
+  const [initial] = useState(key);
+  const [dismissed, setDismissed] = useState<string | null>(null);
   const report = g.lastReport;
-  const active = report !== null && report !== initial && report !== dismissed && g.phase === 'planning';
+  const active = key !== null && key !== initial && key !== dismissed && g.phase === 'planning';
 
   let shown: Shown | null = null;
   if (active && report) {
@@ -50,9 +52,9 @@ export function PhaseTransition() {
 
   useEffect(() => {
     if (!active) return;
-    const t = window.setTimeout(() => setDismissed(report), 2600);
+    const t = window.setTimeout(() => setDismissed(key), 2600);
     return () => window.clearTimeout(t);
-  }, [active, report]);
+  }, [active, key]);
 
   const top = shown
     ? (Object.entries(shown.report.deltas) as [StatKey, number][])
@@ -72,7 +74,7 @@ export function PhaseTransition() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.35 } }}
-          onClick={() => setDismissed(report)}
+          onClick={() => setDismissed(key)}
           role="status"
           aria-live="polite"
         >
