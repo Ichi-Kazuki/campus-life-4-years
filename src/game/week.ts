@@ -199,3 +199,53 @@ export function advanceWeek(s: GameState, rng: Rng): void {
   rollEvents(s, rng);
   rollOpportunities(s, rng);
 }
+
+/**
+ * Walk mode: resolves only the current week, with whatever the player did around campus this week
+ * (the plan), then starts the next week. Phase-level work (events, opportunities, new assignments)
+ * happens when a phase ends, as in advanceWeek.
+ */
+export function advanceWalkWeek(s: GameState, rng: Rng): void {
+  if (s.phase !== 'planning' || s.eventQueue.length > 0 || goalPending(s)) return;
+  const ap = weeklyAp(s);
+  if (planCost(s.plan) > ap.free) return;
+
+  const tracker: DeltaTracker = {};
+  const label = `第${s.time.week}週`;
+  const { end } = phaseWeeks(s.time.week);
+  const lastOfPhase = s.time.week >= end;
+
+  const notes: string[] = [];
+  if (lastOfPhase) notes.push(...settleOpportunities(s, rng, tracker));
+  const w = simulateWeek(s, rng, tracker, ap.free);
+  notes.push(...w.plan.notes);
+  if (w.plan.earned > 0) notes.unshift(`アルバイトで ¥${w.plan.earned.toLocaleString()} 稼いだ`);
+  if (w.plan.tasksCompleted > 0) notes.unshift(`課題を${w.plan.tasksCompleted}件提出した`);
+  if (w.missed > 0) notes.unshift(`課題を${w.missed}件出しそびれた`);
+  if (w.classes.skipped > 0) notes.push(`授業を${w.classes.skipped}コマ欠席した`);
+
+  s.lastReport = {
+    label,
+    deltas: tracker,
+    notes: [...new Set(notes)],
+    tasksCompleted: w.plan.tasksCompleted,
+    tasksMissed: w.missed,
+    attended: w.classes.attended,
+    skipped: w.classes.skipped,
+  };
+  s.plan = [];
+
+  if (s.time.week >= BALANCE.time.examWeek) {
+    s.apModifier = 0;
+    enterExamWeek(s);
+    return;
+  }
+  if (s.stats.stamina <= 3) triggerEvent(s, 'collapse', 6);
+  if (lastOfPhase) {
+    s.apModifier = 0;
+    postTasks(s);
+    thresholdEvents(s);
+    rollEvents(s, rng);
+    rollOpportunities(s, rng);
+  }
+}

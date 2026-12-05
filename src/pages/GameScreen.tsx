@@ -13,6 +13,8 @@ import { CareerView } from './views/CareerView';
 import { ExamView } from './views/ExamView';
 import { GradesView } from './views/GradesView';
 import { HomeView } from './views/HomeView';
+import { WalkView } from '../components/walk/WalkView';
+import { useMeta } from '../stores/metaStore';
 import { AchievementsView, SavesView, SettingsView } from './views/MiscViews';
 import { RegistrationView } from './views/RegistrationView';
 import { ResultsView } from './views/ResultsView';
@@ -27,6 +29,11 @@ function Loading() {
   return <div className="grid min-h-[40vh] place-items-center text-[13px] text-ink-3">読み込み中…</div>;
 }
 
+function PlanningHome() {
+  const mapMode = useMeta((s) => s.settings.mapMode);
+  return mapMode ? <WalkView /> : <HomeView />;
+}
+
 function PhaseHome({ phase }: { phase: GameState['phase'] }) {
   switch (phase) {
     case 'registration':
@@ -38,7 +45,7 @@ function PhaseHome({ phase }: { phase: GameState['phase'] }) {
     case 'vacation':
       return <VacationView />;
     case 'planning':
-      return <HomeView />;
+      return <PlanningHome />;
     default:
       return null;
   }

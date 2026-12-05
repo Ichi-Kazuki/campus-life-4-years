@@ -13,6 +13,8 @@ export interface Settings {
   reduceMotion: boolean;
   /** Keep last week's plan when a new week starts. */
   keepPlan: boolean;
+  /** Walk around the campus map instead of picking actions from a list (prototype). */
+  mapMode: boolean;
 }
 
 interface MetaState {
@@ -38,6 +40,7 @@ const DEFAULT_SETTINGS: Settings = {
   theme: 'light',
   reduceMotion: false,
   keepPlan: true,
+  mapMode: true,
 };
 
 const safeStorage = createJSONStorage(() => {

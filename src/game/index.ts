@@ -9,7 +9,8 @@ import { acceptOffer, setCareerPath, setEntries } from './career';
 import { weeklyAp } from './courses';
 import { resolveEvent } from './events';
 import { takeExams } from './exams';
-import { advanceWeek } from './week';
+import { advanceWalkWeek, advanceWeek } from './week';
+import { talk } from './campus';
 import { confirmRegistration, continueFromResults, dropOut, finishVacation, type VacationOutcome } from './term';
 import { planCost, sanitizePlan } from './actions';
 import { getAction } from '../data/actions';
@@ -73,6 +74,10 @@ export const Game = {
       c.skip = !c.skip;
       d.plan = sanitizePlan(d, weeklyAp(d).free);
     }),
+
+  advanceWalkWeek: (s: GameState) => step(s, (d, rng) => advanceWalkWeek(d, rng)),
+
+  talk: (s: GameState, id: string) => step(s, (d, rng) => talk(d, id, rng)),
 
   advanceWeek: (s: GameState) =>
     step(s, (d, rng) => {

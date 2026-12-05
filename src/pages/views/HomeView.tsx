@@ -1,3 +1,4 @@
+import { useMeta } from '../../stores/metaStore';
 import { useState } from 'react';
 import { ActionBoard } from '../../components/game/ActionBoard';
 import { CampusArt } from '../../components/game/CampusArt';
@@ -20,6 +21,22 @@ function headline(g: GameState): string {
   if (g.stats.stress > 75) return '最近、気が張り詰めている。息抜きも大事だ。';
   if (g.stats.money < 20000) return '財布が心もとない。バイトのシフトを増やすべきか。';
   return 'キャンパスはいつも通りの賑わい。この3週間は何に時間を使おう。';
+}
+
+function WalkModeBanner() {
+  const update = useMeta((s) => s.updateSettings);
+  return (
+    <button
+      onClick={() => update({ mapMode: true })}
+      className="flex w-full items-center justify-between gap-3 rounded-panel border border-dashed border-line-strong bg-surface px-4 py-3 text-left hover:border-ink"
+    >
+      <span>
+        <span className="block text-[14px] font-bold">キャンパスを歩いて過ごす（試作）</span>
+        <span className="block text-[12px] text-ink-3">建物に入って行動し、湊や教授に会える。1週ずつ進みます。</span>
+      </span>
+      <span className="shrink-0 rounded-full bg-ink px-3 text-[12px] leading-8 font-bold text-surface">マップへ</span>
+    </button>
+  );
 }
 
 export function HomeView() {
@@ -49,6 +66,8 @@ export function HomeView() {
           </span>
         </div>
       </section>
+
+      <WalkModeBanner />
 
       <TermGoal />
 

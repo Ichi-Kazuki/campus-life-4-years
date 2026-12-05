@@ -39,11 +39,14 @@ export function TutorialOverlay() {
   const setDone = useMeta((s) => s.setTutorialDone);
   const game = useGame((s) => s.game);
   const view = useGame((s) => s.view);
+  // The walk-mode map has its own hint; this tour describes the list view.
+  const mapMode = useMeta((s) => s.settings.mapMode);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
   const active =
     !done &&
+    !mapMode &&
     !!game &&
     view === 'home' &&
     game.phase === 'planning' &&
