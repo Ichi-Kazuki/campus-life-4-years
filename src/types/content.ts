@@ -126,6 +126,8 @@ export interface EventOutcome {
   text: string;
   tone?: 'good' | 'bad' | 'neutral';
   effects?: Effects;
+  /** The speaker's expression in the result (events with a speaker). */
+  mood?: CastMood;
 }
 
 export interface EventChoice {
@@ -154,7 +156,14 @@ export interface GameEvent {
   /** Events are suppressed while abroad unless marked 'ok' (both) or 'only' (abroad only). */
   abroad?: 'ok' | 'only';
   choices: EventChoice[];
+  /** A fixed character who speaks in this event; their portrait is shown. */
+  speaker?: { id: string; mood?: CastMood };
+  /** Background illustration. Defaults by category. */
+  scene?: SceneKind;
 }
+
+export type CastMood = 'normal' | 'smile' | 'sad' | 'surprised' | 'serious';
+export type SceneKind = 'campus' | 'classroom' | 'cafeteria' | 'room' | 'city' | 'night' | 'station' | 'abroad';
 
 // ───────────────────────── Opportunities ─────────────────────────
 
@@ -184,6 +193,8 @@ export interface OpportunityDef {
   declined?: { effects: Effects; note: string; warning: string };
   /** Short labels shown under the card, e.g. "インターン経験". */
   tags?: string[];
+  /** A fixed character on the card (shows their portrait). */
+  cast?: { id: string; mood?: CastMood };
 }
 
 // ───────────────────────── Term goals ─────────────────────────

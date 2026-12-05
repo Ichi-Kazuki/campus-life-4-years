@@ -39,6 +39,9 @@ export function SettingsPanel({ inGame = false }: { inGame?: boolean }) {
           label="効果音"
         />
       </Row>
+      <Row title="BGM" desc="季節や試験で曲調が変わります">
+        <Toggle checked={settings.bgm} onChange={(v) => update({ bgm: v })} label="BGM" />
+      </Row>
       <Row title="音量">
         <div className="flex items-center gap-2">
           {settings.volume === 0 ? <VolumeX size={16} className="text-ink-3" /> : <Volume2 size={16} className="text-ink-3" />}
@@ -52,7 +55,7 @@ export function SettingsPanel({ inGame = false }: { inGame?: boolean }) {
             onPointerUp={() => playSound('click')}
             className="w-32 accent-[var(--ivy)]"
             aria-label="音量"
-            disabled={!settings.sound}
+            disabled={!settings.sound && !settings.bgm}
           />
         </div>
       </Row>

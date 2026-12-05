@@ -112,6 +112,7 @@ export function resolveEvent(s: GameState, choiceIndex: number, rng: Rng): Event
     tone: outcome.tone ?? 'neutral',
     deltas: tracker,
     extra,
+    mood: outcome.mood,
   };
   s.lastResolution = resolution;
   return resolution;

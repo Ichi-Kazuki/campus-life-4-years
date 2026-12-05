@@ -1,3 +1,4 @@
+import { minatoAround } from '../cast';
 import type { GameEvent } from '../../types/content';
 import { CERTIFICATIONS } from '../careers';
 import { getCourse } from '../courses';
@@ -16,11 +17,15 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     title: '締切が重なった',
     category: 'academic',
     icon: 'Hourglass',
+    scene: 'room',
     when: (s) => taskCount(s) >= 2,
     cooldown: 6,
     weight: (s) => 6 + taskCount(s) * 3,
     abroad: 'ok',
-    text: '気づけば締切の近い課題が山積みになっている。カレンダーを見て血の気が引いた。',
+    text: (s) =>
+      minatoAround(s)
+        ? '気づけば、締切の近い課題が三つ重なっていた。カレンダーを見て血の気が引く。そこへ湊からLINE。「お前もレポート死んでる？ 俺は死んでる」'
+        : '気づけば、締切の近い課題が三つ重なっていた。カレンダーを見て血の気が引く。どれから手をつけても、全部は間に合いそうにない。',
     choices: [
       {
         label: '徹夜で全部片付ける',
@@ -63,11 +68,15 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     title: '寝坊した',
     category: 'life',
     icon: 'Clock',
+    scene: 'room',
     when: (s) => s.active.length > 0,
     cooldown: 5,
     weight: (s) => (s.stats.stamina < 45 ? 14 : 5),
     abroad: 'ok',
-    text: '目が覚めたら1限開始の10分前。今日は出席を取る授業がある。',
+    text: (s) =>
+      minatoAround(s)
+        ? 'スマホの通知音で目が覚めた。湊から「おーい、出席とってるぞ」。時計を見ると、1限開始の10分前。今日は出席が成績に響く授業だ。'
+        : 'カーテンの隙間から差し込む光が、やけに明るい。時計を見ると、1限開始の10分前。今日は出席が成績に響く授業だ。',
     choices: [
       {
         label: 'タクシーで駆け込む',
@@ -170,7 +179,7 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     when: (s) => s.active.length > 0 && s.time.week >= 3,
     cooldown: 10,
     abroad: 'ok',
-    text: '来週、ゼミ形式の授業で15分の発表を担当することになった。',
+    text: '「来週の発表、君の担当ね」 ゼミ形式の授業で、15分の発表が回ってきた。質疑応答では、あの厳しい教授が必ず鋭い質問を投げてくるらしい。',
     choices: [
       {
         label: '入念に準備する',
@@ -202,7 +211,7 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     icon: 'Eye',
     when: (s) => examSeason(s) && notAbroad(s) && s.flags.cheated !== true,
     cooldown: 30,
-    text: '「期末の問題、手に入ったんだけど…いる？」 サークルの知り合いがスマホを見せてくる。',
+    text: '学食の隅で、サークルの知り合いがスマホをこちらに向けた。「期末の問題、手に入ったんだけど…いる？ 誰にも言わないからさ」 画面には、見覚えのある科目名が映っている。',
     choices: [
       {
         label: 'きっぱり断る',
@@ -335,7 +344,10 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     icon: 'FileText',
     when: (s) => examSeason(s) && notAbroad(s) && s.active.length > 0,
     cooldown: 10,
-    text: '「あの授業、先輩たちの間で過去問が出回ってるらしいよ」',
+    text: (s) =>
+      minatoAround(s)
+        ? '「なあ、あの授業の過去問、先輩たちの間で出回ってるらしいぜ」 湊が声をひそめた。「去年とほぼ同じ問題だったって噂。どうする？」'
+        : '「あの授業、先輩たちの間で過去問が出回ってるらしいよ。去年とほぼ同じ問題だったって」 隣の席の学生が、声をひそめて教えてくれた。',
     choices: [
       {
         label: '先輩に頼み込む',
@@ -362,7 +374,7 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     when: (s) => s.active.length > 0 && s.time.week >= 2,
     cooldown: 8,
     abroad: 'ok',
-    text: '「今日は小テストをします」 教室にどよめきが走る。',
+    text: 'チャイムと同時に、教授がプリントの束を教卓に置いた。「今日は小テストをします。成績に入れますよ」 教室中から、悲鳴に近いどよめきが上がった。',
     choices: [
       {
         label: '実力で解く',
@@ -389,10 +401,14 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     title: '突然の休講',
     category: 'academic',
     icon: 'Calendar',
+    scene: 'campus',
     when: (s) => s.active.length > 0,
     cooldown: 8,
     abroad: 'ok',
-    text: '教員の急用で、今日の授業が休講になった。ぽっかり空いた3時間。',
+    text: (s) =>
+      minatoAround(s)
+        ? '教室の扉に貼り紙。「本日休講」。ぽっかり3時間空いた。後ろから湊が肩を組んでくる。「よっしゃ、カラオケ行こうぜ！ …いや、図書館って顔してんな」'
+        : '教室の扉に貼り紙。「本日休講」。ぽっかり3時間空いた。窓の外は気持ちのいい天気だ。',
     choices: [
       {
         label: '図書館で予習する',
@@ -509,9 +525,10 @@ export const ACADEMIC_EVENTS: GameEvent[] = [
     title: '教授の雑談',
     category: 'academic',
     icon: 'Coffee',
+    scene: 'room',
     when: (s) => notAbroad(s) && (s.counters.officeHours ?? 0) >= 2,
     cooldown: 14,
-    text: '質問に行くと、教授がコーヒーを淹れてくれた。「君は将来、何をしたいの？」',
+    text: '質問を持って研究室を訪ねると、教授は本の山をどけて椅子を勧め、コーヒーを淹れてくれた。一通り質問に答えたあと、ふとカップを置いた。「ところで、君は将来、何をしたいの？」',
     choices: [
       {
         label: '将来の夢を語る',

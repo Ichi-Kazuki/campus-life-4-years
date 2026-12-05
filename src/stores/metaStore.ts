@@ -6,6 +6,8 @@ export type ThemeSetting = 'light' | 'dark' | 'system';
 
 export interface Settings {
   sound: boolean;
+  /** Background music. */
+  bgm: boolean;
   volume: number;
   theme: ThemeSetting;
   reduceMotion: boolean;
@@ -31,6 +33,7 @@ interface MetaState {
 
 const DEFAULT_SETTINGS: Settings = {
   sound: true,
+  bgm: true,
   volume: 0.5,
   theme: 'light',
   reduceMotion: false,

@@ -128,7 +128,7 @@ export const AVATARS: AvatarDef[] = [
   { id: 'a8', hair: 'wavy', hairColor: '#8A6A4A', skin: '#F3D5BD', bg: '#E4DDF0', accent: '#5866A8' },
 ];
 
-export const DEFAULT_NAMES = ['水瀬 陽', '桜井 葵', '橘 遥', '神谷 湊', '一ノ瀬 楓', '高槻 律', '早瀬 光', '朝倉 結'];
+export const DEFAULT_NAMES = ['水瀬 陽', '桜井 葵', '橘 遥', '神谷 蒼', '一ノ瀬 楓', '高槻 律', '早川 光', '朝倉 結'];
 
 export function getDepartment(id: DepartmentId): Department {
   return DEPARTMENTS.find((d) => d.id === id) ?? DEPARTMENTS[0];

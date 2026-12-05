@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react';
 import { BALANCE } from '../../config/balance';
 import { getDepartment, getPersonality } from '../../data/characters';
 import { bondLabel, CAST, minatoPath } from '../../data/cast';
+import { CastPortrait } from '../game/CastPortrait';
 import { PANEL_STATS, PROGRESS_META, STAT_META } from '../../data/stats';
 import { cumulativeGpa, earnedCredits, formatGpa } from '../../game/grades';
 import { toeicScore } from '../../game/stats';
@@ -203,12 +204,7 @@ function CastPanel({ g }: { g: GameState }) {
           <div key={c.id} title={c.bio}>
             <div className="mb-1 flex items-center justify-between gap-2 text-[12px]">
               <span className="flex min-w-0 items-center gap-1.5 font-bold text-ink-2">
-                <span
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold"
-                  style={{ background: `color-mix(in srgb, ${c.color} 18%, transparent)`, color: c.color }}
-                >
-                  {c.name.slice(0, 1)}
-                </span>
+                <CastPortrait id={c.id} mood={v >= 65 ? 'smile' : v < 20 ? 'sad' : 'normal'} size={28} />
                 <span className="truncate">{c.fullName}</span>
                 <span className="shrink-0 font-medium text-ink-3">{away ? '長野' : c.role}</span>
               </span>

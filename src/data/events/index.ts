@@ -5,6 +5,12 @@ import { SOCIAL_EVENTS } from './social';
 import { STORY_EVENTS } from './story';
 import { CAST_EVENTS } from './cast';
 
+/**
+ * Events now offered as opportunity cards instead (see data/opportunities.ts), so they no longer
+ * fire as random events. Kept in their files for reference.
+ */
+const RETIRED = new Set(['drink_invite', 'friend_trouble', 'study_group', 'ob_visit', 'hackathon', 'shift_request']);
+
 /** All events. To add one, write it in the matching file; ids must be unique. */
 export const EVENTS: GameEvent[] = [
   ...STORY_EVENTS,
@@ -14,7 +20,7 @@ export const EVENTS: GameEvent[] = [
   ...CAREER_RANDOM_EVENTS,
   ...MONEY_EVENTS,
   ...LIFE_EVENTS,
-];
+].filter((e) => !RETIRED.has(e.id));
 
 const EVENT_MAP = new Map(EVENTS.map((e) => [e.id, e]));
 

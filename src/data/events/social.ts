@@ -1,3 +1,4 @@
+import { minatoAround } from '../cast';
 import type { GameEvent } from '../../types/content';
 import { addLog } from '../../game/history';
 import { CIRCLE_LABEL, hasCircle, notAbroad, PARTNER_NAMES } from './helpers';
@@ -76,7 +77,7 @@ export const SOCIAL_EVENTS: GameEvent[] = [
     icon: 'Users',
     when: (s) => notAbroad(s) && s.active.length > 0,
     cooldown: 14,
-    text: 'グループ発表の準備。4人のうち2人がまったく連絡を返さない。発表は来週だ。',
+    text: 'グループ発表まであと一週間。共有フォルダを開くと、自分の担当以外は真っ白のままだ。4人のグループLINEは、2人分の「既読」がつかないまま止まっている。',
     choices: [
       {
         label: '自分が全部やる',
@@ -108,7 +109,7 @@ export const SOCIAL_EVENTS: GameEvent[] = [
     icon: 'NotebookPen',
     when: (s) => notAbroad(s) && s.time.week >= 6 && s.active.length > 0,
     cooldown: 10,
-    text: 'ほとんど授業に来ていない同じ学科の学生が、手を合わせてくる。「試験前だけでいいから、ノート見せて！」',
+    text: '試験二週間前の廊下。ほとんど授業で見かけなかった同じ学科の学生が、両手を合わせて頭を下げてきた。「一生のお願い！ ノート、写させてくれない？ 学食おごるから！」',
     choices: [
       {
         label: '快く貸す',
@@ -171,7 +172,7 @@ export const SOCIAL_EVENTS: GameEvent[] = [
     icon: 'CloudRain',
     when: (s) => hasCircle(s) && notAbroad(s),
     cooldown: 20,
-    text: 'サークル内で恋愛がらみのトラブルが起き、メンバーが二派に分かれてしまった。どちらからも話を聞いてほしいと言われている。',
+    text: 'サークルの空気がおかしい。先輩同士の恋愛がこじれて、メンバーが二つに割れてしまったらしい。部室に入ると、両方のグループから同時に「ちょっといい？」と声をかけられた。',
     choices: [
       {
         label: '間に入って仲裁する',
@@ -208,7 +209,10 @@ export const SOCIAL_EVENTS: GameEvent[] = [
     icon: 'Cake',
     when: (s) => notAbroad(s) && s.stats.social >= 45,
     cooldown: 30,
-    text: '誕生日の夜。友人に呼び出された店のドアを開けると、クラッカーの音が鳴り響いた。',
+    text: (s) =>
+      minatoAround(s)
+        ? '誕生日の夜。「ちょっと店まで来てくんない？」と湊に呼び出された。ドアを開けた瞬間、クラッカーが一斉に鳴った。奥で湊が、ケーキを持ってにやにやしている。'
+        : '誕生日の夜。「ちょっと店まで来て」と友人に呼び出された。ドアを開けた瞬間、クラッカーが一斉に鳴り、見慣れた顔が並んでいた。',
     choices: [
       {
         label: '素直に喜ぶ',
@@ -231,9 +235,10 @@ export const SOCIAL_EVENTS: GameEvent[] = [
     title: '投稿がバズった',
     category: 'social',
     icon: 'Smartphone',
+    scene: 'room',
     cooldown: 25,
     abroad: 'ok',
-    text: '何気なく投稿した大学生活の写真と短い文章に、通知が止まらない。いいねは3万を超えた。',
+    text: '寝る前に何気なく投稿した、夕暮れのキャンパスの写真と短い文章。朝起きると通知が止まらない。いいねは3万を超え、知らない人から「わかる」「泣いた」とコメントが届いている。',
     choices: [
       {
         label: 'この勢いで発信を続ける',
@@ -259,7 +264,7 @@ export const SOCIAL_EVENTS: GameEvent[] = [
     icon: 'Target',
     when: (s) => notAbroad(s) && s.active.length > 0,
     once: true,
-    text: '同じ授業に、いつも最前列でノートを取る学生がいる。小テストは毎回満点らしい。ある日、向こうから話しかけてきた。「君、この前の発表よかったね」',
+    text: 'いつも最前列でノートを取り、小テストは毎回満点の学生がいる。授業が終わると、その人が振り返って話しかけてきた。「君、この前の発表よかったね。どうやって調べたの？」 目は笑っているが、どこか探るような視線だ。',
     choices: [
       {
         label: '一緒に勉強会をしようと誘う',
@@ -285,9 +290,10 @@ export const SOCIAL_EVENTS: GameEvent[] = [
     title: '地元からの連絡',
     category: 'social',
     icon: 'Train',
+    scene: 'station',
     when: notAbroad,
     cooldown: 25,
-    text: '高校の同級生から連絡が来た。「今度の連休、みんなで集まるけど帰ってくる？」',
+    text: '高校の同級生グループのLINEが、久しぶりに動いた。「今度の連休、みんなで集まろうよ！ 先生も来るって」 写真の中の制服姿が、ずいぶん昔のことに思える。',
     choices: [
       {
         label: '帰省して会う',

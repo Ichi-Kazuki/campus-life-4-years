@@ -4,6 +4,8 @@ import { ToastHost } from './components/effects/ToastHost';
 import { useGame } from './stores/gameStore';
 import { useMeta } from './stores/metaStore';
 import { configureSound } from './utils/sound';
+import { configureMusic, type MusicMood } from './utils/music';
+import { seasonOf } from './components/game/season';
 import { TitleScreen } from './pages/TitleScreen';
 import { CharacterCreate } from './pages/CharacterCreate';
 import { GameScreen } from './pages/GameScreen';
@@ -39,6 +41,19 @@ export default function App() {
   useEffect(() => {
     configureSound({ enabled: sound, volume });
   }, [sound, volume]);
+
+  const bgm = useMeta((s) => s.settings.bgm);
+  const musicMood = useGame((s): MusicMood => {
+    const g = s.game;
+    if (s.screen !== 'game' || !g) return 'title';
+    if (g.phase === 'ending') return 'ending';
+    if (g.phase === 'exam') return 'exam';
+    if (g.phase === 'vacation') return 'summer';
+    return seasonOf(g.time);
+  });
+  useEffect(() => {
+    configureMusic({ enabled: bgm, volume, mood: musicMood });
+  }, [bgm, volume, musicMood]);
 
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>

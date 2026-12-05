@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { lazy, Suspense } from 'react';
 import { CeremonyOverlay } from '../components/effects/CeremonyOverlay';
+import { PhaseTransition } from '../components/effects/PhaseTransition';
 import { EventModal } from '../components/game/EventModal';
 import { GameLayout } from '../components/layout/GameLayout';
 import { TutorialOverlay } from '../components/tutorial/TutorialOverlay';
@@ -110,6 +111,7 @@ export function GameScreen() {
       </GameLayout>
       {game.phase === 'planning' && <EventModal />}
       <CeremonyOverlay />
+      <PhaseTransition />
       <VacationOutcome />
       <TutorialOverlay />
     </>

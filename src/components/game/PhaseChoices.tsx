@@ -13,6 +13,7 @@ import type { GameState, ProgressKey, StatKey } from '../../types/game';
 import { cn } from '../../utils/format';
 import { Icon } from '../ui/Icon';
 import { EffectPreview } from './EffectPreview';
+import { CastPortrait } from './CastPortrait';
 
 const CATEGORY_COLOR: Record<ActionCategory, string> = {
   study: 'var(--stat-academic)',
@@ -128,9 +129,13 @@ function OpportunityCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px]" style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}>
-          <Icon name={o.icon} size={18} />
-        </span>
+        {o.cast ? (
+          <CastPortrait id={o.cast.id} mood={o.cast.mood} size={40} />
+        ) : (
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px]" style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}>
+            <Icon name={o.icon} size={18} />
+          </span>
+        )}
         <span className="flex items-center gap-1">
           <span className="rounded-full px-1.5 text-[10px] leading-5 font-bold" style={{ color, background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
             {CATEGORY_LABEL[o.category]}

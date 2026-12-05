@@ -215,6 +215,7 @@ export interface EventResolution {
   tone: 'good' | 'bad' | 'neutral';
   deltas: Partial<Record<StatKey, number>>;
   extra: string[];
+  mood?: 'normal' | 'smile' | 'sad' | 'surprised' | 'serious';
 }
 
 export interface EndingResult {

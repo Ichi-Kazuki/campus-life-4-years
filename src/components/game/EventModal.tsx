@@ -5,7 +5,12 @@ import { STAT_META } from '../../data/stats';
 import { choiceAvailable, eventText } from '../../game/events';
 import { useGameState } from '../../hooks/useGameState';
 import { useGame } from '../../stores/gameStore';
-import type { EventChoice, GameEvent } from '../../types/content';
+import type { EventChoice, GameEvent, SceneKind } from '../../types/content';
+import { getCast } from '../../data/cast';
+import { CastPortrait } from './CastPortrait';
+import { EventScene } from './EventScene';
+import { DEFAULT_SCENE } from './scene';
+import { seasonOf } from './season';
 import type { GameState, StatKey } from '../../types/game';
 import { cn, signed, yen } from '../../utils/format';
 import { Button } from '../ui/Button';
@@ -31,13 +36,44 @@ const CATEGORY_COLOR: Record<GameEvent['category'], string> = {
   story: 'var(--ginkgo)',
 };
 
+function sceneOf(ev: GameEvent, g: GameState): SceneKind {
+  if (ev.scene) return ev.scene;
+  if (g.flags.abroadNow === true && ev.category !== 'story') return 'abroad';
+  return DEFAULT_SCENE[ev.category];
+}
+
 function EventHeader({ ev, g }: { ev: GameEvent; g: GameState }) {
   const color = CATEGORY_COLOR[ev.category];
+  const speaker = ev.speaker ? getCast(ev.speaker.id) : undefined;
   return (
-    <div className="relative overflow-hidden px-6 pt-6 pb-4">
-      <div className="absolute -top-16 -right-10 h-44 w-44 rounded-full opacity-[0.12]" style={{ background: color }} aria-hidden />
-      <div className="relative flex items-center gap-2">
-        <span className="grid h-10 w-10 place-items-center rounded-[12px]" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>
+    <div className="relative overflow-hidden pb-4">
+      <div className="relative">
+        <EventScene scene={sceneOf(ev, g)} season={seasonOf(g.time)} night={ev.icon === 'Moon'} sign={ev.speaker?.id === 'minato' ? '長野 方面' : undefined} />
+        {speaker && (
+          <motion.div
+            className="absolute -bottom-7 left-5 flex items-end gap-2"
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{
+              type: 'spring',
+              stiffness: 260,
+              damping: 20,
+              delay: 0.1,
+            }}
+          >
+            <CastPortrait id={speaker.id} mood={ev.speaker!.mood} size={64} className="ring-4 ring-surface" />
+            <span className="mb-1 rounded-full bg-surface px-2.5 text-[12px] leading-6 font-bold shadow-soft">{speaker.fullName}</span>
+          </motion.div>
+        )}
+      </div>
+      <div className={cn('relative flex items-center gap-2 px-6', speaker ? 'pt-10' : 'pt-4')}>
+        <span
+          className="grid h-10 w-10 place-items-center rounded-[12px]"
+          style={{
+            background: `color-mix(in srgb, ${color} 16%, transparent)`,
+            color,
+          }}
+        >
           <Icon name={ev.icon} size={20} />
         </span>
         <div className="leading-tight">
@@ -49,7 +85,7 @@ function EventHeader({ ev, g }: { ev: GameEvent; g: GameState }) {
           </h2>
         </div>
       </div>
-      <p className="relative mt-4 text-[15px] leading-[1.9] text-ink">{eventText(ev, g)}</p>
+      <p className="relative mt-4 px-6 text-[15px] leading-[1.9] text-ink">{eventText(ev, g)}</p>
     </div>
   );
 }
@@ -105,17 +141,16 @@ function ResolutionView({ g, onContinue }: { g: GameState; onContinue: () => voi
         <p className="text-[12px] font-bold text-ink-3">{ev?.title}</p>
       </div>
       <p className="mt-1 text-[13px] text-ink-2">「{r.choiceLabel}」を選んだ</p>
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={cn('mt-4 rounded-card px-4 py-4', toneStyle)}
-      >
-        <p className="text-[15px] leading-[1.9] font-bold">{r.text}</p>
-        {r.extra.map((x) => (
-          <p key={x} className="mt-2 text-[13px] leading-relaxed font-medium">
-            {x}
-          </p>
-        ))}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={cn('mt-4 flex gap-3 rounded-card px-4 py-4', toneStyle)}>
+        {ev?.speaker && <CastPortrait id={ev.speaker.id} mood={r.mood ?? ev.speaker.mood} size={52} className="mt-0.5" />}
+        <div className="min-w-0">
+          <p className="text-[15px] leading-[1.9] font-bold">{r.text}</p>
+          {r.extra.map((x) => (
+            <p key={x} className="mt-2 text-[13px] leading-relaxed font-medium">
+              {x}
+            </p>
+          ))}
+        </div>
       </motion.div>
       {keys.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -128,7 +163,10 @@ function ResolutionView({ g, onContinue }: { g: GameState; onContinue: () => voi
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.25 + i * 0.05 }}
-                className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 text-[12px] leading-7 font-bold', good ? 'border-ivy/30 text-ivy' : 'border-brick/30 text-brick')}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full border px-2.5 text-[12px] leading-7 font-bold',
+                  good ? 'border-ivy/30 text-ivy' : 'border-brick/30 text-brick',
+                )}
               >
                 <Icon name={STAT_META[k].icon} size={12} />
                 {STAT_META[k].label}

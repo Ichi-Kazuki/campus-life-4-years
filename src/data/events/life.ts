@@ -1,3 +1,4 @@
+import { minatoAround } from '../cast';
 import type { GameEvent } from '../../types/content';
 import { addLog } from '../../game/history';
 import { gpa, notAbroad } from './helpers';
@@ -192,9 +193,10 @@ export const MONEY_EVENTS: GameEvent[] = [
     title: 'スマホが壊れた',
     category: 'money',
     icon: 'Smartphone',
+    scene: 'station',
     cooldown: 40,
     abroad: 'ok',
-    text: '駅の階段でスマホを落とした。画面は蜘蛛の巣状に割れ、タッチが効かない。',
+    text: '駅の階段で、手からスマホが滑り落ちた。拾い上げると、画面には蜘蛛の巣のようなひび。指でなぞっても反応しない。今日は大事な連絡が来るかもしれないのに。',
     choices: [
       {
         label: '最新機種に買い替える',
@@ -221,9 +223,10 @@ export const MONEY_EVENTS: GameEvent[] = [
     title: '実家からの荷物',
     category: 'money',
     icon: 'Gift',
+    scene: 'room',
     cooldown: 20,
     weight: (s) => (s.stats.money < 60000 ? 12 : 5),
-    text: '実家から段ボールが届いた。お米、レトルト食品、そして封筒に入った手紙と少しのお金。',
+    text: 'アパートの前に、見慣れた字の段ボールが届いていた。お米、レトルトカレー、好物のお菓子。底には封筒が一つ。「ちゃんと食べてる？ 無理しないでね」という手紙と、一万円札が入っていた。',
     choices: [
       {
         label: 'お礼の電話をかける',
@@ -246,7 +249,7 @@ export const MONEY_EVENTS: GameEvent[] = [
     icon: 'TriangleAlert',
     when: notAbroad,
     once: true,
-    text: '久しぶりに連絡してきた同級生に、カフェで熱弁される。「月10万の不労所得、興味ない？ 最初に30万払えば、あとは紹介するだけ」',
+    text: '久しぶりに連絡をくれた高校の同級生と、駅前のカフェで会った。近況報告もそこそこに、相手はタブレットを取り出した。「月10万の不労所得、興味ない？ 最初に30万払えば、あとは紹介するだけでいいんだよ」',
     choices: [
       {
         label: 'きっぱり断って帰る',
@@ -306,9 +309,10 @@ export const MONEY_EVENTS: GameEvent[] = [
     title: '福引き',
     category: 'money',
     icon: 'Gift',
+    scene: 'city',
     cooldown: 50,
     when: notAbroad,
-    text: '商店街の福引き券が1枚ある。ガラガラを回すか、それとも友人にあげるか。',
+    text: '商店街で買い物をしたら、福引き券を一枚もらった。特賞は温泉旅行。ガラガラの前には小さな行列ができている。',
     choices: [
       {
         label: '回してみる',
@@ -335,10 +339,14 @@ export const LIFE_EVENTS: GameEvent[] = [
     title: '体調不良',
     category: 'health',
     icon: 'Thermometer',
+    scene: 'room',
     cooldown: 8,
     weight: (s) => (s.stats.stamina < 35 ? 18 : 0) + (s.stats.stress > 70 ? 10 : 0) + 1,
     abroad: 'ok',
-    text: '朝起きると喉が焼けるように痛い。熱を測ると38度を超えていた。',
+    text: (s) =>
+      minatoAround(s)
+        ? '朝起きると、喉が焼けるように痛い。体温計は38.4度。授業を休むとLINEすると、湊からすぐ返事が来た。「マジか。ポカリとゼリー、ドアにかけとく」'
+        : '朝起きると、喉が焼けるように痛い。体温計は38.4度。今日は休めない授業があるのに、体が言うことを聞かない。',
     choices: [
       {
         label: '大人しく寝込む',
@@ -434,10 +442,11 @@ export const LIFE_EVENTS: GameEvent[] = [
     title: 'ホームシック',
     category: 'life',
     icon: 'Moon',
+    scene: 'room',
     when: (s) => s.time.year === 1,
     once: true,
     abroad: 'ok',
-    text: '一人暮らしの部屋に帰ると、急に静けさが重く感じた。実家の夕飯の匂いが恋しい。',
+    text: 'バイトから帰って電気をつけると、部屋がやけに静かだった。コンビニの袋を置いたまま、しばらく座り込む。ふと、実家の台所から漂ってきた夕飯の匂いを思い出した。',
     choices: [
       {
         label: '家族に電話する',
@@ -466,9 +475,13 @@ export const LIFE_EVENTS: GameEvent[] = [
     title: '台風で全学休講',
     category: 'life',
     icon: 'CloudRain',
+    scene: 'room',
     when: (s) => s.time.term === 'fall' && s.time.week <= 4 && notAbroad(s),
     cooldown: 30,
-    text: '大型台風の接近で、大学から全学休講のメールが届いた。窓の外は暴風雨だ。',
+    text: (s) =>
+      minatoAround(s)
+        ? '大型台風の接近で、大学から全学休講のメール。窓がガタガタ鳴っている。湊からLINE。「停電したら俺の部屋来いよ。カップ麺は大量にある」'
+        : '大型台風の接近で、大学から全学休講のメールが届いた。窓がガタガタ鳴り、外は真っ白な雨のカーテンだ。',
     choices: [
       {
         label: '部屋で課題を片付ける',
@@ -489,9 +502,10 @@ export const LIFE_EVENTS: GameEvent[] = [
     title: '自炊デビュー',
     category: 'life',
     icon: 'Utensils',
+    scene: 'room',
     when: notAbroad,
     once: true,
-    text: 'コンビニ弁当の出費が、思った以上に家計を圧迫している。そろそろ自炊を始めるべきか。',
+    text: '月末、通帳アプリを開いて固まった。コンビニ弁当と外食の出費が、思った以上に家計を圧迫している。冷蔵庫には、飲みかけの麦茶しかない。',
     choices: [
       {
         label: '自炊を始める',
@@ -515,10 +529,11 @@ export const LIFE_EVENTS: GameEvent[] = [
     title: '運動不足',
     category: 'health',
     icon: 'Footprints',
+    scene: 'campus',
     when: (s) => (s.counters.gym ?? 0) < 3 && s.stats.stamina < 60,
     once: true,
     abroad: 'ok',
-    text: '駅の階段で息が切れた。健康診断の結果にも「運動を心がけましょう」の文字。',
+    text: '駅の階段を駆け上がっただけで、息が切れた。家に帰って健康診断の結果を開くと、「運動習慣をつけましょう」の文字に赤い丸がついていた。',
     choices: [
       {
         label: '大学のジムに登録する',

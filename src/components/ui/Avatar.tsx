@@ -1,8 +1,8 @@
-import type { AvatarDef } from '../../types/content';
+import type { AvatarDef, CastMood } from '../../types/content';
 import { getAvatar } from '../../data/characters';
 import { cn } from '../../utils/format';
 
-function Hair({ a }: { a: AvatarDef }) {
+export function Hair({ a }: { a: Pick<AvatarDef, 'hair' | 'hairColor' | 'accent'> }) {
   const fill = a.hairColor;
   switch (a.hair) {
     case 'short':
@@ -54,6 +54,56 @@ function Hair({ a }: { a: AvatarDef }) {
   }
 }
 
+export type Mood = CastMood;
+
+/** Eyes, brows and mouth on a head centred at (32, 28.6) with radius 12. */
+export function Face({ mood = 'smile', ink = '#2A2421', blush = true }: { mood?: Mood; ink?: string; blush?: boolean }) {
+  const eyeY = mood === 'sad' ? 30 : 29.4;
+  return (
+    <g>
+      {mood === 'surprised' ? (
+        <>
+          <circle cx="27.6" cy={eyeY} r="1.5" fill={ink} />
+          <circle cx="36.4" cy={eyeY} r="1.5" fill={ink} />
+        </>
+      ) : mood === 'smile' ? (
+        <>
+          <path d={`M26.2 ${eyeY + 0.6}q1.4-1.8 2.8 0`} stroke={ink} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+          <path d={`M35 ${eyeY + 0.6}q1.4-1.8 2.8 0`} stroke={ink} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <ellipse cx="27.6" cy={eyeY} rx="1.15" ry="1.45" fill={ink} />
+          <ellipse cx="36.4" cy={eyeY} rx="1.15" ry="1.45" fill={ink} />
+        </>
+      )}
+      {mood === 'sad' && (
+        <>
+          <path d="M25.6 26.4l3.6-1" stroke={ink} strokeWidth="1" strokeLinecap="round" />
+          <path d="M38.4 26.4l-3.6-1" stroke={ink} strokeWidth="1" strokeLinecap="round" />
+        </>
+      )}
+      {mood === 'serious' && (
+        <>
+          <path d="M25.6 25.6l3.6.8" stroke={ink} strokeWidth="1" strokeLinecap="round" />
+          <path d="M38.4 25.6l-3.6.8" stroke={ink} strokeWidth="1" strokeLinecap="round" />
+        </>
+      )}
+      {mood === 'smile' && <path d="M29 33.4q3 3 6 0" stroke={ink} strokeWidth="1.3" fill="none" strokeLinecap="round" />}
+      {mood === 'normal' && <path d="M29.6 34q2.4 1.4 4.8 0" stroke={ink} strokeWidth="1.2" fill="none" strokeLinecap="round" />}
+      {mood === 'serious' && <path d="M30 34.2h4" stroke={ink} strokeWidth="1.2" strokeLinecap="round" />}
+      {mood === 'sad' && <path d="M29.6 35q2.4-1.6 4.8 0" stroke={ink} strokeWidth="1.2" fill="none" strokeLinecap="round" />}
+      {mood === 'surprised' && <ellipse cx="32" cy="34.6" rx="1.5" ry="1.9" fill={ink} />}
+      {blush && (mood === 'smile' || mood === 'surprised') && (
+        <>
+          <ellipse cx="24.8" cy="32.6" rx="1.8" ry="1" fill="#E8836F" opacity="0.35" />
+          <ellipse cx="39.2" cy="32.6" rx="1.8" ry="1" fill="#E8836F" opacity="0.35" />
+        </>
+      )}
+    </g>
+  );
+}
+
 export function Avatar({ id, size = 48, className, ring }: { id: string; size?: number; className?: string; ring?: boolean }) {
   const a = getAvatar(id);
   return (
@@ -69,6 +119,7 @@ export function Avatar({ id, size = 48, className, ring }: { id: string; size?: 
       <path d="M12 64c1.6-11 9.6-17.4 20-17.4S50.4 53 52 64z" fill={a.accent} />
       <rect x="28.4" y="37" width="7.2" height="9" rx="3" fill={a.skin} />
       <circle cx="32" cy="28.6" r="12" fill={a.skin} />
+      <Face mood="smile" />
       <Hair a={a} />
     </svg>
   );

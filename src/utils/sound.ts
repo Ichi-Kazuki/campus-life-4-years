@@ -99,6 +99,11 @@ const SYNTHS: Record<SoundName, Synth> = {
   },
 };
 
+/** The shared AudioContext (created on first use), for the music engine. */
+export function audioContext(): AudioContext | null {
+  return audio()?.ctx ?? null;
+}
+
 export function configureSound(opts: { enabled: boolean; volume: number }): void {
   enabled = opts.enabled;
   volume = opts.volume;

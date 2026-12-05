@@ -1,3 +1,4 @@
+import type { AvatarDef } from '../types/content';
 import type { IconName } from '../types/icon';
 import type { GameState } from '../types/game';
 
@@ -11,6 +12,8 @@ export interface CastMember {
   bio: string;
   icon: IconName;
   color: string;
+  /** How the portrait is drawn. */
+  look: Omit<AvatarDef, 'id'> & { cowlick?: boolean };
 }
 
 export const CAST: CastMember[] = [
@@ -22,6 +25,7 @@ export const CAST: CastMember[] = [
     bio: '同じ学部の同期。長野の定食屋の息子で、家族で初めての大学生。よく笑い、よく食べる。',
     icon: 'Utensils',
     color: 'var(--stat-social)',
+    look: { hair: 'short', hairColor: '#3A2618', skin: '#EFC9A6', bg: '#FBE2CF', accent: '#E07A3F', cowlick: true },
   },
 ];
 
