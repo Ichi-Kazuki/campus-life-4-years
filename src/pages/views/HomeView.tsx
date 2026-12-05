@@ -4,7 +4,7 @@ import { CampusArt } from '../../components/game/CampusArt';
 import { seasonOf, SEASON_LABEL } from '../../components/game/season';
 import { PlanBar } from '../../components/game/PlanBar';
 import { OpportunityBoard, TermGoal } from '../../components/game/PhaseChoices';
-import { TaskList, WeekReportCard, WeekTimetable } from '../../components/game/WeekPanels';
+import { CourseProgressList, TaskList, WeekReportCard, WeekTimetable } from '../../components/game/WeekPanels';
 import { calendarDate, phaseWeeks } from '../../game/time';
 import { useGameState } from '../../hooks/useGameState';
 import type { ActionCategory } from '../../types/content';
@@ -59,6 +59,8 @@ export function HomeView() {
           <WeekReportCard />
         </div>
       </div>
+
+      <CourseProgressList />
 
       <OpportunityBoard />
       <ActionBoard category={category} onCategory={setCategory} />

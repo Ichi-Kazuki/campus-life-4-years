@@ -5,6 +5,9 @@ import { getCourse } from '../../data/courses';
 import { STAT_META } from '../../data/stats';
 import { attendanceRate, weeklyAp } from '../../game/courses';
 import { phaseWeeks } from '../../game/time';
+import { examPoints, forecastGrade } from '../../game/exams';
+import { isPassing } from '../../game/grades';
+import { GradeBadge } from '../ui/Chip';
 import { useGameState } from '../../hooks/useGameState';
 import { useGame } from '../../stores/gameStore';
 import type { StatKey } from '../../types/game';
@@ -169,27 +172,47 @@ export function WeekReportCard() {
   );
 }
 
+/** Each course's standing so far, with the grade it would get if the exams were today. */
 export function CourseProgressList() {
   const g = useGameState();
+  if (g.active.length === 0 || g.flags.abroadNow === true) return null;
+  const prep = Math.floor(examPoints(g) / g.active.length);
+  // Classes left this term keep adding understanding, so project it to exam week (no extra study assumed).
+  const weeksLeft = Math.max(0, BALANCE.time.examWeek - g.time.week);
+  const projected = (a: (typeof g.active)[number]) => {
+    const c = getCourse(a.courseId);
+    const perWeek = BALANCE.classes.understandingPerWeek * (BALANCE.classes.difficultyFactor[c.difficulty] ?? 1);
+    return { ...a, understanding: Math.min(100, a.understanding + perWeek * weeksLeft) };
+  };
+  const weak = g.active.filter((a) => !isPassing(forecastGrade(g, projected(a), prep))).length;
   return (
-    <ul className="flex flex-col gap-2.5">
-      {g.active.map((a) => {
-        const c = getCourse(a.courseId);
-        return (
-          <li key={a.courseId} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold">{c.name}</p>
-              <p className="text-[11px] text-ink-3">
-                出席 {Math.round(attendanceRate(a) * 100)}%　課題 {a.tasksDone}/{a.tasksDone + a.tasksMissed}
-              </p>
-            </div>
-            <div>
-              <ProgressBar value={a.understanding} color={courseColor(c)} height={5} label={`${c.name}の理解度`} />
-              <p className="font-num mt-0.5 text-right text-[10px] text-ink-3">理解度 {Math.round(a.understanding)}</p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <Panel
+      title="授業の見込み"
+      action={
+        <span className={cn('text-[12px] font-bold', weak > 0 ? 'text-brick' : 'text-ink-3')}>
+          {weak > 0 ? `単位が危ない科目 ${weak}つ` : '全科目、単位は取れそう'}
+        </span>
+      }
+    >
+      <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        {g.active.map((a) => {
+          const c = getCourse(a.courseId);
+          const grade = forecastGrade(g, projected(a), prep);
+          return (
+            <li key={a.courseId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-bold">{c.name}</p>
+                <ProgressBar value={a.understanding} color={courseColor(c)} height={5} label={`${c.name}の理解度`} />
+                <p className="font-num mt-0.5 text-[10px] text-ink-3">
+                  理解度 {Math.round(a.understanding)}　出席 {Math.round(attendanceRate(a) * 100)}%　課題 {a.tasksDone}/{a.tasksDone + a.tasksMissed}
+                </p>
+              </div>
+              <GradeBadge grade={grade} size="sm" />
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-[11px] text-ink-3">このまま授業に出続けた場合の、学期末の成績の目安です。自習や勉強会で理解度を上げ、課題を出せば良くなります。</p>
+    </Panel>
   );
 }

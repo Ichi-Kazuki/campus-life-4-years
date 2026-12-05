@@ -70,7 +70,7 @@ export const BALANCE = {
   },
 
   classes: {
-    understandingPerWeek: 4.3,
+    understandingPerWeek: 5.0,
     forgetWhenSkipped: 1.2,
     staminaPerCourse: 1.0,
     stressPerCourse: 0.45,
@@ -111,7 +111,7 @@ export const BALANCE = {
     oversleepPenalty: 28,
     /** Exam score gained from prep points, with diminishing returns. */
     prepCurve: [7, 5, 4, 3, 2, 1],
-    examBase: 14,
+    examBase: 18,
     understandingWeight: 0.62,
     academicWeight: 0.2,
     difficultyPenalty: 3,
