@@ -40,6 +40,8 @@ interface Props {
 }
 
 const SPEED = 4.6; // tiles per second
+/** Finger movement (px) below which a touch is not a drag. */
+const DEAD = 16;
 const R = 0.3; // player radius in tiles
 
 interface Walker {
@@ -141,7 +143,7 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
     if (!canvas) return;
     const ctx = canvas.getContext('2d')!;
     const keys = new Set<string>();
-    let stick: { ox: number; oy: number; x: number; y: number; id: number } | null = null;
+    let stick: { ox: number; oy: number; x: number; y: number; id: number; t: number } | null = null;
     let goal: { x: number; y: number; then?: Target; route: { x: number; y: number }[] } | null = null;
     let near: Target | null = null;
     let raf = 0;
@@ -156,6 +158,18 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
       const q = layer.paths[rng.int(0, layer.paths.length - 1)];
       return { x: p.x + 0.5, y: p.y + 0.5, tx: q.x + 0.5, ty: q.y + 0.5, dir: 'down', moving: true, frame: 0, t: rng.range(0, 1), wait: 0, look: studentLook(i * 7 + 3) };
     });
+
+    /** The nearest tile that isn't solid (the tile itself if it's open). */
+    const openNear = (tx: number, ty: number) => {
+      for (let r = 0; r < 6; r++)
+        for (let dy = -r; dy <= r; dy++)
+          for (let dx = -r; dx <= r; dx++) {
+            const x = tx + dx;
+            const y = ty + dy;
+            if (x > 0 && y > 0 && x < MAP_W - 1 && y < MAP_H && !layer.solid[y][x]) return { x, y };
+          }
+      return { x: START.x, y: START.y };
+    };
 
     const blocked = (x: number, y: number) => {
       const xs = [x - R, x + R];
@@ -243,17 +257,19 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
     const onDown = (e: PointerEvent) => {
       if (props.current.paused) return;
       canvas.setPointerCapture(e.pointerId);
-      stick = { ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId };
+      stick = { ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, t: performance.now() };
     };
     const onMove = (e: PointerEvent) => {
       if (!stick || e.pointerId !== stick.id) return;
       stick.x = e.clientX;
       stick.y = e.clientY;
-      if (Math.hypot(stick.x - stick.ox, stick.y - stick.oy) > 10) goal = null;
+      if (Math.hypot(stick.x - stick.ox, stick.y - stick.oy) > DEAD) goal = null;
     };
     const onUp = (e: PointerEvent) => {
       if (!stick || e.pointerId !== stick.id) return;
-      const tap = Math.hypot(stick.x - stick.ox, stick.y - stick.oy) <= 10;
+      // A finger always wobbles a little: short touches count as taps even if they moved a bit.
+      const moved = Math.hypot(stick.x - stick.ox, stick.y - stick.oy);
+      const tap = moved <= DEAD || (performance.now() - stick.t < 350 && moved < 40);
       stick = null;
       if (!tap || props.current.paused) return;
       // A tap walks there; tapping a door or a person walks there and then enters / talks.
@@ -268,11 +284,17 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
           gy = c.y;
         }
       }
-      const route = findPath(layer.solid, { x: Math.floor(player.current.x), y: Math.floor(player.current.y) }, { x: Math.floor(gx), y: Math.floor(gy) });
+      const route = findPath(layer.solid, openNear(Math.floor(player.current.x), Math.floor(player.current.y)), { x: Math.floor(gx), y: Math.floor(gy) });
       if (!route) return;
       goal = { x: gx, y: gy, then, route };
     };
 
+    const release = () => {
+      stick = null;
+      keys.clear();
+    };
+    window.addEventListener('blur', release);
+    document.addEventListener('visibilitychange', release);
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
     canvas.addEventListener('pointerdown', onDown);
@@ -299,7 +321,7 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
           const dx = stick.x - stick.ox;
           const dy = stick.y - stick.oy;
           const len = Math.hypot(dx, dy);
-          if (len > 10) {
+          if (len > DEAD) {
             vx = dx / len;
             vy = dy / len;
           }
@@ -335,7 +357,16 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
           }
         }
       } else {
+        // Anything opened on top of the map ends the current drag, so it can't stay "held".
         goal = null;
+        stick = null;
+        keys.clear();
+      }
+      // Never leave the player stuck inside something solid.
+      if (blocked(p.x, p.y)) {
+        const o = openNear(Math.floor(p.x), Math.floor(p.y));
+        p.x = o.x + 0.5;
+        p.y = o.y + 0.5;
       }
       const len = Math.hypot(vx, vy);
       if (len > 0) {
@@ -403,6 +434,7 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
 
       // Camera in tiles and the zoom, for end-to-end tests.
       canvas.dataset.cam = `${cam.x.toFixed(3)},${cam.y.toFixed(3)},${zoom.toFixed(3)}`;
+      canvas.dataset.pos = `${p.x.toFixed(2)},${p.y.toFixed(2)},${P.paused ? 1 : 0}`;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#4C874A';
@@ -525,7 +557,7 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
       }
 
       // joystick
-      if (stick && Math.hypot(stick.x - stick.ox, stick.y - stick.oy) > 10) {
+      if (stick && Math.hypot(stick.x - stick.ox, stick.y - stick.oy) > DEAD) {
         const rect = canvas.getBoundingClientRect();
         const dpr = canvas.width / rect.width;
         const ox = (stick.ox - rect.left) * dpr;
@@ -551,6 +583,8 @@ export function CampusMap({ season, slot, playerLook, npcs, resetKey, paused, on
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      window.removeEventListener('blur', release);
+      document.removeEventListener('visibilitychange', release);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);
       canvas.removeEventListener('pointerdown', onDown);

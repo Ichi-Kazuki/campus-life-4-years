@@ -35,6 +35,7 @@ const STYLES: Record<CeremonyKind, Style> = {
   graduation: { dark: true, icon: 'GraduationCap', sound: 'fanfare', confetti: 'petals', cta: '4年間の記録を見る', kicker: 'CONGRATULATIONS' },
   repeat: { dark: false, icon: 'Repeat', sound: 'fail', cta: '結果を見る' },
   dropout: { dark: false, icon: 'Compass', sound: 'fail', cta: '結果を見る' },
+  chapter: { dark: true, icon: 'BookOpen', sound: 'page', cta: 'はじめる' },
 };
 
 const TIPS: Partial<Record<CeremonyKind, string[]>> = {

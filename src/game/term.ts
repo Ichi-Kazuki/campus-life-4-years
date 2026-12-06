@@ -1,4 +1,5 @@
 import { rollOpportunities } from './opportunities';
+import { chapterOf } from '../data/chapters';
 import { offerGoals } from './goals';
 import { BALANCE } from '../config/balance';
 import { getCourse } from '../data/courses';
@@ -27,6 +28,8 @@ export function confirmRegistration(s: GameState, ids: string[], rng: Rng): bool
   rollEvents(s, rng);
   rollOpportunities(s, rng);
   offerGoals(s, rng);
+  const ch = chapterOf(s.time);
+  if (ch) s.ceremonies.push({ kind: 'chapter', title: `第${ch.number}章　${ch.title}`, subtitle: ch.lead });
   takeSnapshot(s);
   return true;
 }

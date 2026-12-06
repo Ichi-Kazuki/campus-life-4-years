@@ -3,7 +3,8 @@ import { ClipboardList, DoorOpen, House, List, MessageCircle, Moon, Sun, Sunset,
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { getAction } from '../../data/actions';
 import { getAvatar } from '../../data/characters';
-import { BUILDINGS, minatoLines, minatoSpot, professorSpot, PROFESSOR_LINES, slotOf, SLOT_LABEL, type TimeSlot } from '../../data/campus';
+import { BUILDINGS, castLines, castSpots, minatoSpot, professorSpot, PROFESSOR_LINES, slotOf, SLOT_LABEL, type TimeSlot } from '../../data/campus';
+import { getCast } from '../../data/cast';
 import { getGoal } from '../../data/goals';
 import { actionAvailable, actionVisible, planCost } from '../../game/actions';
 import { canTalkFor } from '../../game/campus';
@@ -28,6 +29,12 @@ import type { Look } from './sprites';
 
 const MINATO_LOOK: Look = { skin: '#EFC9A6', hair: '#3A2618', top: '#E07A3F', bottom: '#3E3A36', cowlick: true };
 const PROF_LOOK: Look = { skin: '#EBC8A8', hair: '#A3A8AD', top: '#5E6B78', bottom: '#2B3E51' };
+const CAST_LOOKS: Record<string, Look> = {
+  minato: MINATO_LOOK,
+  asahina: { skin: '#F4D9C4', hair: '#1C1A19', top: '#4B4FA3', bottom: '#2B3E51', long: true },
+  kashiwagi: { skin: '#F2D3B8', hair: '#6B4A33', top: '#2F7A5B', bottom: '#3E3A36', long: true },
+  manabe: PROF_LOOK,
+};
 
 const SLOT_ICON: Record<TimeSlot, typeof Sun> = { noon: Sun, afternoon: Sunset, night: Moon };
 
@@ -146,12 +153,12 @@ function GateSheet({ g, onClose }: { g: GameState; onClose: () => void }) {
 }
 
 function TalkSheet({ id, line, onClose }: { id: string; line: string; onClose: () => void }) {
-  const isMinato = id === 'minato';
+  const cast = getCast(id);
   return (
     <div className="p-5 sm:p-6">
       <div className="flex items-start gap-3">
-        {isMinato ? (
-          <CastPortrait id="minato" mood="smile" size={64} />
+        {cast ? (
+          <CastPortrait id={id} mood="smile" size={64} />
         ) : (
           <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-surface-3">
             <Icon name="GraduationCap" size={26} />
@@ -159,17 +166,17 @@ function TalkSheet({ id, line, onClose }: { id: string; line: string; onClose: (
         )}
         <div className="min-w-0">
           <p id="sheet-title" className="text-[13px] font-bold text-ink-3">
-            {isMinato ? '早瀬 湊' : '研究棟の教授'}
+            {cast ? cast.fullName : '研究棟の教授'}
           </p>
           <motion.p className="mt-1 text-[16px] leading-[1.8] font-bold" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
             {line}
           </motion.p>
-          {!isMinato && <p className="mt-2 text-[12px] text-ink-3">研究棟に入ると「教授を訪ねる」ができます。</p>}
+          {!cast && <p className="mt-2 text-[12px] text-ink-3">研究棟に入ると「教授を訪ねる」ができます。</p>}
         </div>
       </div>
       <div className="mt-5 flex justify-end">
         <Button variant="primary" onClick={onClose} data-autofocus>
-          {isMinato ? 'またな' : '失礼します'}
+          {id === 'manabe' || !cast ? '失礼します' : id === 'kashiwagi' ? 'また今度、先輩' : 'またな'}
         </Button>
       </div>
     </div>
@@ -185,6 +192,7 @@ export function WalkView() {
   const [sheet, setSheet] = useState<Sheet>(null);
   const interactRef = useRef<(() => void) | null>(null);
   const talks = useRef(0);
+  const [nonce, setNonce] = useState(0);
 
   const ap = weeklyAp(g);
   const used = planCost(g.plan);
@@ -201,6 +209,10 @@ export function WalkView() {
     if (m) list.push({ id: 'minato', name: '湊', ...m, look: MINATO_LOOK, marker: canTalkFor(g, 'minato') });
     const p = professorSpot(g, slot);
     if (p) list.push({ id: 'professor', name: '教授', ...p, look: PROF_LOOK });
+    for (const c of castSpots(g, slot)) {
+      const cast = getCast(c.id);
+      if (cast) list.push({ id: c.id, name: cast.name, ...c.spot, look: CAST_LOOKS[c.id] ?? PROF_LOOK, marker: canTalkFor(g, c.id) });
+    }
     return list;
   }, [g, slot]);
 
@@ -211,9 +223,9 @@ export function WalkView() {
       else if (t.kind === 'gate') setSheet({ kind: 'gate' });
       else if (t.kind === 'npc') {
         talks.current += 1;
-        const lines = t.id === 'minato' ? minatoLines(g, slot) : PROFESSOR_LINES;
+        const lines = t.id === 'professor' ? PROFESSOR_LINES : castLines(g, t.id, slot);
         const line = lines[(absWeek(g.time) * 7 + talks.current * 3 + g.plan.length) % lines.length];
-        if (t.id === 'minato') talk('minato');
+        if (t.id !== 'professor') talk(t.id);
         setSheet({ kind: 'talk', id: t.id, line });
       }
     },
@@ -230,7 +242,7 @@ export function WalkView() {
         slot={slot}
         playerLook={playerLookOf(g)}
         npcs={npcs}
-        resetKey={String(absWeek(g.time))}
+        resetKey={`${absWeek(g.time)}:${nonce}`}
         paused={paused}
         onNear={setNear}
         onInteract={onInteract}
@@ -276,6 +288,14 @@ export function WalkView() {
         >
           <ClipboardList size={15} />
           課題 {g.tasks.length}
+        </button>
+        <button
+          onClick={() => setNonce((n) => n + 1)}
+          className="flex items-center gap-1.5 rounded-full bg-surface/92 px-3 text-[12px] leading-9 font-bold shadow-soft backdrop-blur"
+          title="動けなくなったときは、正門前に戻ります"
+        >
+          <House size={15} />
+          正門に戻る
         </button>
         <button
           onClick={() => updateSettings({ mapMode: false })}

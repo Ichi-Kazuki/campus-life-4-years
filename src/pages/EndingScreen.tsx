@@ -11,7 +11,8 @@ import { Panel } from '../components/ui/Panel';
 import { ACHIEVEMENTS, getAchievement } from '../data/achievements';
 import { getDepartment, getPersonality, UNIVERSITY } from '../data/characters';
 import { ENDINGS, getArchetype, getEnding } from '../data/endings';
-import { minatoEpilogue } from '../data/cast';
+import { castEpilogues } from '../data/cast';
+import { CastPortrait } from '../components/game/CastPortrait';
 import { gradeDistribution, formatGpa } from '../game/grades';
 import { highlights, termGpaSeries } from '../game/report';
 import { useGameState } from '../hooks/useGameState';
@@ -37,7 +38,7 @@ export function EndingScreen() {
   const dist = gradeDistribution(g.records);
   const seenCount = ENDINGS.filter((e) => seen[e.id]).length;
   const celebrate = ending.tier === 'legendary' || ending.tier === 'great';
-  const epilogue = minatoEpilogue(g);
+  const epilogues = castEpilogues(g);
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -129,7 +130,7 @@ export function EndingScreen() {
           </div>
         </div>
 
-        {epilogue && (
+        {epilogues.length > 0 && (
           <motion.section
             className="rounded-panel border border-line bg-surface p-5 sm:p-6"
             initial={{ opacity: 0, y: 12 }}
@@ -137,11 +138,20 @@ export function EndingScreen() {
             transition={{ delay: 1.2 }}
             aria-labelledby="epilogue-title"
           >
-            <p className="text-[11px] font-bold text-ink-3">湊のこと</p>
-            <h2 id="epilogue-title" className="mt-1 text-lg font-bold">
-              {epilogue.title}
+            <h2 id="epilogue-title" className="text-[13px] font-bold text-ink-3">
+              それぞれの、その後
             </h2>
-            <p className="mt-2 text-[14px] leading-[1.9] text-ink-2">{epilogue.text}</p>
+            <ul className="mt-3 flex flex-col gap-5">
+              {epilogues.map((e) => (
+                <li key={e.id} className="flex gap-3">
+                  <CastPortrait id={e.id} mood="smile" size={52} />
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-bold">{e.title}</p>
+                    <p className="mt-1 text-[14px] leading-[1.9] text-ink-2">{e.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </motion.section>
         )}
 

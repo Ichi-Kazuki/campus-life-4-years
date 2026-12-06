@@ -1,5 +1,5 @@
 import type { GameState } from '../types/game';
-import { bondOf, minatoPath } from './cast';
+import { around, bondOf, hasMet, minatoPath, reiPath } from './cast';
 
 /** Map size in tiles. One tile is 16 px before scaling. */
 export const MAP_W = 44;
@@ -189,12 +189,57 @@ export function minatoSpot(s: GameState, slot: TimeSlot): Spot | null {
   if (!(s.bonds.minato !== undefined) || minatoPath(s) === 'left' || s.flags.abroadNow === true) return null;
   if (slot === 'noon') return { x: 8, y: 21 };
   if (slot === 'afternoon') return { x: 35, y: 21 };
-  return { x: 24, y: 26 };
+  return { x: 23, y: 25 };
 }
 
-/** The professor is in the lab building's doorway only after classes. */
-export function professorSpot(_s: GameState, slot: TimeSlot): Spot | null {
+/** The professor is in the lab building's doorway only after classes (an unnamed professor until you meet 真鍋). */
+export function professorSpot(s: GameState, slot: TimeSlot): Spot | null {
+  if (hasMet(s, 'manabe')) return null;
   return slot === 'afternoon' ? { x: 39, y: 10 } : null;
+}
+
+/** Where the rival, the senior and the professor are at each time of day. */
+export function castSpots(s: GameState, slot: TimeSlot): { id: string; spot: Spot }[] {
+  const out: { id: string; spot: Spot }[] = [];
+  if (around('asahina')(s) && !(reiPath(s) === 'abroad' && s.time.year === 3 && s.time.term === 'fall')) {
+    if (slot === 'noon') out.push({ id: 'asahina', spot: { x: 9, y: 10 } });
+    if (slot === 'afternoon') out.push({ id: 'asahina', spot: { x: 4, y: 10 } });
+  }
+  if (around('kashiwagi')(s)) {
+    if (slot === 'noon') out.push({ id: 'kashiwagi', spot: { x: 25, y: 13 } });
+    if (slot === 'afternoon') out.push({ id: 'kashiwagi', spot: { x: 40, y: 21 } });
+  }
+  if (around('manabe')(s)) {
+    if (slot === 'noon') out.push({ id: 'manabe', spot: { x: 25, y: 10 } });
+    if (slot === 'afternoon') out.push({ id: 'manabe', spot: { x: 39, y: 10 } });
+  }
+  return out;
+}
+
+/** Things each cast member says, by closeness and where their story is. */
+export function castLines(s: GameState, id: string, slot: TimeSlot): string[] {
+  if (id === 'minato') return minatoLines(s, slot);
+  const bond = bondOf(s, id);
+  const lines: string[] = [];
+  if (id === 'asahina') {
+    lines.push('「図書館の窓際の席、私の指定席だから」', '「この前のレポート、何点だった？ …ふうん。まあまあね」');
+    if (bond >= 30) lines.push('「たまには息抜きも必要、って誰かに言われた。…あなたにね」');
+    if (s.flags.reiPact === true) lines.push('「単語テスト、今日は200問ね。逃げないでよ」');
+    if (s.flags.reiChoice !== undefined) lines.push('「あの夜のこと、ちゃんと覚えてるから。…借りは返す」');
+    if (bond >= 65) lines.push('「あなたと競ってると、勉強が楽しいって思える。変なの」');
+  } else if (id === 'kashiwagi') {
+    lines.push('「おっ、いいところに！ …いや、今日は頼みごとじゃないよ、たぶん」', '「学食の新メニュー食べた？ 意外とアリだった」');
+    if (s.flags.festivalCommittee === true) lines.push('「実行委員の会議、次の木曜ね。お菓子持ってくから！」');
+    if (s.flags.festivalSuccess === true) lines.push('「去年の学園祭の写真、今でもスマホの待ち受けなんだ」');
+    if (s.flags.kashiwagiPath === 'startup') lines.push('「事業計画、また書き直し。でも楽しいんだよね、これが」');
+    if (bond >= 60) lines.push('「君が後輩でよかった。ほんとに」');
+  } else if (id === 'manabe') {
+    lines.push('「やあ。質問があれば、研究室においで」', '「データは嘘をつかない。だが、読み手は簡単に騙される」');
+    if (bond >= 30) lines.push('「この前の課題、着眼点が良かった。次は根拠を三つ用意しなさい」');
+    if (s.flags.manabeRA === true) lines.push('「先週のデータ、助かったよ。君は細かいところに気がつく」');
+    if (s.flags.conferenceSuccess === true) lines.push('「学会の発表、他大学の先生が褒めていたよ。…私は褒めないがね」');
+  }
+  return lines.length ? lines : ['「やあ」'];
 }
 
 /** Things Minato says when you talk to him, by how close you are and where his story is. */

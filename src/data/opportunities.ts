@@ -1,7 +1,7 @@
 import type { OpportunityDef } from '../types/content';
 import type { GameState } from '../types/game';
 import { gpa, notAbroad } from './events/helpers';
-import { minatoAround, minatoPath } from './cast';
+import { around, hasMet, minatoAround, minatoPath } from './cast';
 
 const year = (s: GameState) => s.time.year;
 const path = (s: GameState) => s.career.path;
@@ -74,6 +74,69 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     result: '湊と長電話した。離れていても、話し始めるといつもの調子だった',
     declined: { effects: { bonds: { minato: -2 } }, note: '湊の電話に出られなかった', warning: '出ないと湊との関係が少し下がる' },
     tags: ['湊との関係↑'],
+  },
+
+  // ───────── 玲・柏木・真鍋 ─────────
+  {
+    id: 'opp_rei_duel',
+    title: '玲から勝負を挑まれた',
+    description: '「次の小テスト、点数で勝負しない？ 負けた方がコーヒーおごり」 玲が不敵に笑っている。',
+    category: 'study',
+    icon: 'Trophy',
+    cast: { id: 'asahina', mood: 'smile' },
+    cost: 1,
+    cooldown: 3,
+    when: (s) => around('asahina')(s) && s.time.week >= 3,
+    weight: 2,
+    effects: { bonds: { asahina: 6 }, understanding: 5, stats: { academic: 1, stress: 2 } },
+    result: '玲との勝負のために勉強した。結果は…僅差だった',
+    tags: ['玲との関係↑', '全科目の理解↑'],
+  },
+  {
+    id: 'opp_rei_english',
+    title: '玲と英会話の特訓',
+    description: '「留学の面接、英語なんだって。練習相手になってよ」 カフェの隅で、英語だけで一時間話す。',
+    category: 'study',
+    icon: 'Languages',
+    cast: { id: 'asahina', mood: 'normal' },
+    cost: 1,
+    cooldown: 3,
+    when: (s) => around('asahina')(s) && s.time.year >= 2,
+    weight: (s) => (s.flags.reiPact === true ? 2.5 : 1),
+    effects: { bonds: { asahina: 6 }, stats: { english: 4 }, progress: { abroadPrep: 3 } },
+    result: '玲と英語だけで話した。発音を三回直された',
+    tags: ['玲との関係↑'],
+  },
+  {
+    id: 'opp_kashiwagi_help',
+    title: '柏木先輩に頼まれごと',
+    description: '「イベントの受付、人が足りなくて！ 一日だけお願いできない？」 先輩が両手を合わせている。',
+    category: 'social',
+    icon: 'Megaphone',
+    cast: { id: 'kashiwagi', mood: 'smile' },
+    cost: 1,
+    cooldown: 3,
+    when: around('kashiwagi'),
+    weight: 2,
+    effects: { bonds: { kashiwagi: 6 }, stats: { social: 3, reputation: 2, stamina: -4 } },
+    result: '柏木先輩のイベントを手伝った。打ち上げのジュースがうまかった',
+    declined: { effects: { bonds: { kashiwagi: -2 } }, note: '柏木先輩の頼みを断った', warning: '断ると先輩との関係が少し下がる' },
+    tags: ['柏木との関係↑'],
+  },
+  {
+    id: 'opp_manabe_office',
+    title: '真鍋教授のオフィスアワー',
+    description: '「質問があれば来なさい」 研究室の扉に、今週の在室時間が貼り出されている。',
+    category: 'study',
+    icon: 'Coffee',
+    cast: { id: 'manabe', mood: 'normal' },
+    cost: 1,
+    cooldown: 3,
+    when: (s) => hasMet(s, 'manabe') && s.flags.abroadNow !== true,
+    weight: 1.8,
+    effects: { bonds: { manabe: 6 }, stats: { academic: 2 }, progress: { research: 4 }, counters: { officeHours: 1 } },
+    result: '真鍋教授に質問しに行った。帰りにはコーヒーの香りと宿題が増えていた',
+    tags: ['真鍋との関係↑'],
   },
 
   // ───────── 交流 ─────────

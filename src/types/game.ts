@@ -200,7 +200,8 @@ export type CeremonyKind =
   | 'founder'
   | 'graduation'
   | 'repeat'
-  | 'dropout';
+  | 'dropout'
+  | 'chapter';
 
 export interface Ceremony {
   kind: CeremonyKind;

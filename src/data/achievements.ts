@@ -265,6 +265,39 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     rarity: 'epic',
     check: (s) => s.flags.graduated === true && (s.bonds.minato ?? 0) >= 85,
   },
+  {
+    id: 'festival_success',
+    title: 'テントの下の奇跡',
+    description: '柏木先輩と、1年目の学園祭を成功させる',
+    icon: 'Tent',
+    rarity: 'rare',
+    check: (s) => s.flags.festivalSuccess === true,
+  },
+  {
+    id: 'first_conference',
+    title: '良い問いを立てなさい',
+    description: '学会での研究発表をやりきる',
+    icon: 'Presentation',
+    rarity: 'rare',
+    check: (s) => s.flags.conferenceSuccess === true,
+  },
+  {
+    id: 'best_rival',
+    title: '最高のライバル',
+    description: '玲との関係を「親友」以上にして卒業する',
+    icon: 'Trophy',
+    rarity: 'epic',
+    check: (s) => s.flags.graduated === true && (s.bonds.asahina ?? 0) >= 65,
+  },
+  {
+    id: 'four_stories',
+    title: '四人の物語',
+    description: '湊・玲・柏木・真鍋教授の全員と深い関係（60以上）のまま卒業する',
+    icon: 'Users',
+    rarity: 'legendary',
+    hidden: true,
+    check: (s) => s.flags.graduated === true && ['minato', 'asahina', 'kashiwagi', 'manabe'].every((id) => (s.bonds[id] ?? 0) >= 60),
+  },
 ];
 
 export function getAchievement(id: string): AchievementDef | undefined {
